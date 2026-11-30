@@ -1,13 +1,13 @@
 ---
 status: ACTIVE
 owner: architecture
-applies_to_commit: 4f3f4369b6e55186967bc726bb8dd87fff0e5d70
-last_verified: 2026-09-14
+applies_to_commit: 57bf977d745e990367558a80a5f61fe5070643f9
+last_verified: 2026-11-30
 ---
 
 # Artifact Contract v2
 
-Artifact Contract v2 is the sole governed qlib-to-platform publication boundary. It transfers research intent and validation evidence, not broker state.
+Artifact Contract v2 is the supported compatibility graph used by the research-bundle CLI and outbox. [Artifact Contract v3](artifact_contract_v3.md) defines the current schema and producer. Only a DataRelease-bound TARGET_PORTFOLIO carries execution intent across the repository boundary.
 
 The graph contains:
 

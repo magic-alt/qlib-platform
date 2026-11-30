@@ -347,6 +347,20 @@ Normal standalone users should not need them.
 
 ## Documentation
 
+Build and preview the complete Material site from the repository root:
+
+```bash
+.venv/bin/python -m pip install -e '.[docs]'
+.venv/bin/python -m mkdocs serve
+```
+
+Open the local address printed by MkDocs. On Windows use `.\.venv\Scripts\python.exe`.
+For the deployable site, run the same interpreter with `-m mkdocs build --strict`.
+The build reads tracked Markdown directly from this Git checkout. The **仓库原文**
+section includes contributor policies, examples, contracts and engineering instructions.
+The Docs workflow builds pull requests and deploys main when `DOCS_PAGES_ENABLED=true`.
+
+
 | Start here | Use it for |
 | --- | --- |
 | [Local Research Quickstart](docs/local_research_quickstart.md) | zero-config local data → Alpha158 → model → backtest → walk-forward |

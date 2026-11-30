@@ -1,8 +1,8 @@
 ---
 status: ACTIVE
 owner: research
-applies_to_commit: 3345aa189fc4ddf1f589671c30c42019cbc4e81e
-last_verified: 2026-09-05
+applies_to_commit: 57bf977d745e990367558a80a5f61fe5070643f9
+last_verified: 2026-11-30
 ---
 
 # Research Web Dashboard
@@ -79,11 +79,7 @@ The canonical Python entry point is also available:
 
 ## Current Alpha158 Market + LightGBM snapshot
 
-A curated snapshot of the 2026-09-05 baseline run is included at:
-
-```text
-docs/research_dashboard/current_alpha158_market_lightgbm_20260905.html
-```
+A curated snapshot of the 2026-09-05 baseline run is available as the [interactive research dashboard](research_dashboard/current_alpha158_market_lightgbm_20260905.html).
 
 It captures the specific result discussed during baseline review:
 

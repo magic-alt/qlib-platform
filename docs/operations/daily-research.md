@@ -1,8 +1,8 @@
 ---
 status: ACTIVE
 owner: operations
-applies_to_commit: e592bf8107dde383bcd7e45f9daf72c921dd122b
-last_verified: 2026-09-16
+applies_to_commit: 57bf977d745e990367558a80a5f61fe5070643f9
+last_verified: 2026-11-30
 ---
 
 # Daily Research
@@ -14,7 +14,7 @@ This runbook covers the fail-closed daily Research Plane operation introduced by
 The scheduled production operation is `tq-daily-run`:
 
 ```powershell
-& $RepoPython -m qlib_platform.runtime.production_daily_run --as-of <YYYY-MM-DD>
+& $RepoPython -m qlib_platform.runtime.production_daily_run_entrypoint --as-of <YYYY-MM-DD>
 ```
 
 An installed wheel exposes the equivalent command:
@@ -22,6 +22,8 @@ An installed wheel exposes the equivalent command:
 ```text
 tq-daily-run --as-of <YYYY-MM-DD>
 ```
+
+The checked-in systemd and launchd templates currently invoke the base module. That path writes the daily manifest; the entrypoint above additionally archives unified run evidence for inspect/reproduce. Check the rendered service command when investigating missing run records.
 
 The routine DAG is:
 

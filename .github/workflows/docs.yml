@@ -4,6 +4,8 @@ on:
   pull_request:
     paths:
       - "docs/**"
+      - "**/*.md"
+      - "scripts/docs_site.py"
       - "mkdocs.yml"
       - "pyproject.toml"
       - ".github/workflows/docs.yml"
@@ -11,6 +13,8 @@ on:
     branches: [main]
     paths:
       - "docs/**"
+      - "**/*.md"
+      - "scripts/docs_site.py"
       - "mkdocs.yml"
       - "pyproject.toml"
       - ".github/workflows/docs.yml"
