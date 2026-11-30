@@ -1,8 +1,8 @@
 ---
 status: ACTIVE
 owner: maintainers
-applies_to_commit: 08f4d40397a7c0a215428ccdbdc4597865cfa5fe
-last_verified: 2026-09-02
+applies_to_commit: 57bf977d745e990367558a80a5f61fe5070643f9
+last_verified: 2026-11-30
 ---
 
 # Project Roadmap
@@ -10,6 +10,10 @@ last_verified: 2026-09-02
 This roadmap communicates engineering direction for `qlib-platform`. It is **not** research authorization, a release promise, or an investment-performance target.
 
 Fast-changing research authorization remains in [Current Governance State](../current_state.md). Software versions and GitHub milestones coordinate engineering work; they do not certify a model or unseal a holdout.
+
+## Engineering progress at 2026-11-30
+
+The [engineering roadmap](https://github.com/magic-alt/qlib-platform/blob/main/ROADMAP.md) tracks round two (#128). Main at `57bf977` includes the daily DAG, Alpha158 parity tools, Qlib compatibility, configuration checks, A-share market rules, research lineage, SRE exercises and institutional control plane (#129–#136). The [repository audit](../audits/qlib-platform-audit-2026-11-30.html) records implementation gaps and the scope of local tests. External execution acceptance and the sealed research holdout have separate owners and gates.
 
 ## Roadmap principles
 
@@ -41,7 +45,7 @@ Exit criteria:
 - SBOM and SLSA-style GitHub artifact attestations;
 - public roadmap and first-contributor policy.
 
-Status: **in progress through PR #57**.
+PR #57 established the initial open-source foundation. See the dated engineering update above for subsequent work.
 
 ### M1 — Contributor-ready research platform
 

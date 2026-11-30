@@ -1,0 +1,546 @@
+<!doctype html><html lang="zh-CN"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>qlib-platform · 项目进度与架构审核</title><style>*{box-sizing:border-box}html{scroll-padding:18px}body{margin:0;background:#f5f4ee;color:#202a2a;font:16px/1.7 -apple-system,BlinkMacSystemFont,"PingFang SC","Microsoft YaHei",sans-serif}main,header,footer{max-width:1150px;margin:auto;padding:0 5%}header{padding-top:56px;padding-bottom:32px}header small{font:600 13px/1.5 ui-monospace,monospace;color:#365d58}h1{font-size:clamp(31px,4vw,53px);letter-spacing:-.045em;line-height:1.2;margin:12px 0}header p{max-width:880px;font-size:18px}.kpis,.flow{display:grid;gap:1px;background:#c6d0c8;border:1px solid #c6d0c8}.kpis{grid-template-columns:repeat(3,1fr);margin-top:24px}.kpis div,.flow div{padding:14px 18px;background:#fffef8}.kpis b{display:block;font:650 26px/1.3 ui-monospace,monospace;color:#174f4a}.kpis small,.flow small{display:block;color:#4f615c}nav{display:flex;flex-wrap:wrap;gap:6px 19px;border-block:1px solid #b6c5bd;padding:12px 0}a{color:#11605a;text-underline-offset:3px}nav a{text-decoration:none;font-weight:600}section{margin:44px 0}h2{font-size:clamp(23px,3vw,31px);line-height:1.35;margin:0 0 16px;border-top:3px solid #24584f;padding-top:14px}p{margin:8px 0 14px}.scroll{overflow-x:auto;max-width:100%}table{width:100%;min-width:620px;border-collapse:collapse;font-size:14px;background:#fffef9}th,td{text-align:left;vertical-align:top;padding:11px 14px;border-bottom:1px solid #d1d8d1;overflow-wrap:anywhere}th{color:#fff;background:#2d504a;white-space:nowrap}td:first-child{width:19%;font-weight:600}.flow{grid-template-columns:repeat(3,1fr);margin-bottom:16px}.flow div{position:relative}.flow div:not(:last-child):after{content:'→';position:absolute;right:12px;top:13px;color:#487168}.flow small{font-size:13px}article{background:#fffef9;border:1px solid #d5d9d0;border-radius:6px;padding:16px 20px;margin:12px 0}.title{display:flex;gap:12px;align-items:baseline}h3{font-size:19px;margin:0}.P1,.P2{font:700 12px/1 ui-monospace,monospace;padding:5px 7px;border-radius:3px}.P1{background:#f3dcd3;color:#832e16}.P2{background:#eee5c8;color:#604b10}.action{color:#3a514b;font-size:14px}.ref{font:600 12px/1.7 ui-monospace,monospace;display:inline-block;margin-right:4px;padding:0 4px;background:#e8eeea}.source{display:flex;gap:1em;align-items:baseline;justify-content:space-between;border-bottom:1px solid #d1d8d1;padding:6px 0;font-size:13px}.source:target{background:#e1eddd}.source details{min-width:0}.source summary{overflow-wrap:anywhere}summary{cursor:pointer;font-weight:600}details{margin:6px 0}pre,code{overflow-wrap:anywhere;white-space:pre-wrap;font:13px/1.6 ui-monospace,monospace}pre{background:#eef0e9;padding:12px}.source>a{white-space:nowrap}footer{padding-bottom:36px;color:#4e625a}@media(max-width:650px){header{padding-top:28px}.kpis div,.flow div{padding:9px}.kpis b{font-size:19px}.kpis small{font-size:11px}.flow{grid-template-columns:repeat(2,1fr)}article{padding:12px}.title{align-items:flex-start}h3{font-size:17px}.source{display:block}.source>a{font-size:12px}section{margin:30px 0}}@page{size:A4;margin:12mm}@media print{body{background:white;font-size:10pt}main,header,footer{max-width:none;padding:0}nav,footer,.source>a{display:none}section{margin:16px 0}h2,h3{break-after:avoid}article,tr,.kpis,.flow,.source{break-inside:avoid}.scroll{overflow:visible}table{min-width:0;font-size:9pt}th,td{padding:5px}th{background:#eee;color:#111}article{padding:8px}a{color:#222}.source{font-size:8pt}}</style><body><header id="top"><small>qlib-platform / 2026-11-30 / main@57bf977</small><h1>项目进度与架构审核</h1><p>主线已合并第二轮八项工程能力，当前研究权限仍限于 Phase 3-D 诊断。最先要修的是设计锁路径；其次是会影响研究结论的标签边界与断点复用，以及可能丢失复权历史的刷新逻辑。</p><div class="kpis"><div><b>1173</b><small>主线测试通过 · 2 项跳过</small></div><div><b>81.18%</b><small>主线代码覆盖率</small></div><div><b>49 / 49</b><small>分支专项测试通过</small></div></div></header><main><nav aria-label="报告目录"><a href="#progress">项目进度</a><a href="#architecture">架构与功能证据</a><a href="#risks">架构与功能发现</a><a href="#branch">分支差异与集成风险</a><a href="#documentation">文档审核</a><a href="#checks">验证记录</a><a href="#next">修复顺序与验收</a><a href="#evidence">固定版本证据索引</a></nav><section id="progress"><h2>项目进度</h2><p>核验于 2026 年 11 月 30 日（新加坡）。git ls-remote 返回的主线与本地 origin/main 一致。下表把合并事实、治理许可和外部验收分开列示。</p><div class="scroll" tabindex="0"><table><thead><tr><th>阶段</th><th>已核实进展</th><th>仍需区分的验收边界</th></tr></thead><tbody><tr><td>基础设施与 P5</td><td>历史基础设施证书绑定 4f5c5d5；P0–P4 复验绑定 a74e568。P5-A/B/C 已合并，P5-D #102 也有主线合并记录。</td><td>P5-D 的跨平台及 85% 验收有独立条件。现状页仍以 86b0bac 为审阅基线。<a class="ref" href="#e1">E01</a> <a class="ref" href="#e2">E02</a> <a class="ref" href="#e3">E03</a></td></tr><tr><td>研究平台 #104</td><td>主线 #127 收口，状态 RESEARCH_SOFTWARE_COMPLETE。</td><td>LEAN #58 属配对仓库，Paper / Live 的实际执行未在本次核验。<a class="ref" href="#e4">E04</a></td></tr><tr><td>第二轮 #129–#132</td><td>日级 DAG（#138/#139）、Alpha158 对标（#140）、Qlib 能力清单（#141）、生产配置约束（#142）均已合并。</td><td>standalone 的研究回归节点默认关闭；供应商对标仍有指数调整与复权凭证要求。<a class="ref" href="#e5">E05</a> <a class="ref" href="#e6">E06</a></td></tr><tr><td>第二轮 #133–#136</td><td>A 股规则（#143）、运行谱系（#145）、SRE 演练（#146）、机构控制面（#147）已合并。#148/#149 继续修正数据刷新和未来行业成分。</td><td>故障演练使用确定性场景；本地控制面及模拟队列已实现，真实远程 worker 尚需外部验收。<a class="ref" href="#e7">E07</a> <a class="ref" href="#e8">E08</a></td></tr><tr><td>当前研究 Phase 3-D</td><td>仅授权 D00–D04：设计锁、稳定性、状态分组、切换窗口及模型衰减。</td><td>正式候选、选模、P2-R01–R03、最终留出及发布均受限；本次发现诊断入口阻断。<a class="ref" href="#e9">E09</a> <a class="ref" href="#e10">E10</a></td></tr></tbody></table></div></section><section id="architecture"><h2>架构与功能证据</h2><div class="flow" aria-label="研究数据流"><div><b>供应商适配</b><small>来源、交易日与 PIT</small></div><div><b>DataRelease</b><small>冻结内容与能力</small></div><div><b>DatasetVersion</b><small>Qlib 研究视图</small></div><div><b>预测与组合</b><small>分折研究、回测</small></div><div><b>TARGET_PORTFOLIO</b><small>单个发布版本绑定</small></div><div><b>执行平台</b><small>独立验证与执行</small></div></div><p>读图顺序从数据源到执行端。最后一个节点由外部平台拥有；本地模型部署、信号健康和事后标签属于研究侧支路。每行给出实际检查过的保护机制，以及它的适用范围。</p><div class="scroll" tabindex="0"><table><thead><tr><th>能力</th><th>实现与已有证据</th><th>剩余风险或限制</th></tr></thead><tbody><tr><td>数据冻结与解析</td><td>文件存储支持按发布标识解析及验证；注册表在同一 SQLite 事务推进绑定的发布与数据集别名。<a class="ref" href="#e11">E11</a> <a class="ref" href="#e12">E12</a> <a class="ref" href="#e13">E13</a></td><td>区分完整校验与抽样/收据；本次未读取生产发布载荷。</td></tr><tr><td>PIT 与单位</td><td>公告和最终公告取较晚者，再映射至下个交易日；行情整理显式处理手与股、千元与元及复权换算。<a class="ref" href="#e14">E14</a> <a class="ref" href="#e15">E15</a> <a class="ref" href="#e16">E16</a></td><td>合成用例验证时点逻辑，供应商历史公告字段质量仍依赖发布证据。</td></tr><tr><td>因子与训练</td><td>walk-forward 校验训练拟合区间与折间状态标识；拼接预测与标签时检查主键重叠、缺失会话。<a class="ref" href="#e17">E17</a> <a class="ref" href="#e18">E18</a></td><td>标签成熟时点与断点语义仍有缺口，见风险明细。</td></tr><tr><td>组合与回测</td><td>读入预测快照时核对发布绑定。模拟测试覆盖费用生效日、T+1 可卖数量、复权与公司行动。<a class="ref" href="#e19">E19</a> <a class="ref" href="#e20">E20</a> <a class="ref" href="#e21">E21</a></td><td>Qlib 仿真覆盖可复现规则；券商成交与盘中执行由外部验证。</td></tr><tr><td>研究工件与交接</td><td>v2 身份包含发布、父节点、载荷及来源清单摘要；目标引用信号与策略节点。v3 有固定字节样例和本地导出器。<a class="ref" href="#e22">E22</a> <a class="ref" href="#e23">E23</a> <a class="ref" href="#e24">E24</a></td><td>常规 CLI 与 outbox 走 v2。仅 TARGET_PORTFOLIO 有执行交接语义；仓内未建立 v3 outbox 到外部接收方的闭环。</td></tr><tr><td>模型、运行与健康</td><td>本地部署校验模型与 parity；日级信号串联同步、推理、可选通知。健康接口区分存活、就绪和依赖降级。<a class="ref" href="#e25">E25</a> <a class="ref" href="#e26">E26</a> <a class="ref" href="#e27">E27</a></td><td>依赖真实服务的存活、生产定时安装及灾后恢复未做现场验证。</td></tr><tr><td>反馈与身份</td><td>实绩标签检查成熟日历；评估验证 DataRelease、LabelSpec、预测键，再与预测逐条对应。本地联邦映射要求上游已验证 claims。<a class="ref" href="#e28">E28</a> <a class="ref" href="#e29">E29</a> <a class="ref" href="#e30">E30</a></td><td>评估文件的多步提交可能破坏重放；外部 IdP 登录未联调。</td></tr></tbody></table></div></section><section id="risks"><h2>架构与功能发现</h2><p>P1 表示可阻断当前工作流或使研究结论、交接语义、运行证据失真。P2 表示特定输入、并发或维护场景的可靠性缺口。下列影响按触发条件陈述；只有明确标出的合成例或命令做过复核。</p><article><div class="title"><b class="P1">P1</b><h3>设计锁能生成，诊断入口却找不到六个受锁文件</h3></div><p>D00 以 research/ 为根写入 contracts/、workflow/ 和 diagnostics/ 下的实现哈希；运行入口以 research/diagnostics/ 再拼相同键。逐项核对：预期根下 6/6 存在，入口根下 0/6 存在。在其他前置校验通过后，会在加载预测前报 implementation drift。</p><p class="action"><strong>修复与验收</strong>　共享同一解析函数，用隔离夹具贯通「生成锁→入口校验」，并保留真正篡改实现时拒绝运行的负例。</p><a class="ref" href="#e31">E31</a> <a class="ref" href="#e32">E32</a> <a class="ref" href="#e33">E33</a> <a class="ref" href="#e34">E34</a></article><article><div class="title"><b class="P1">P1</b><h3>默认单次训练的前向标签跨越验证与测试边界</h3></div><p>默认切分把验证首日放在训练末日之后的下一个会话，测试边界亦相邻；显式窗口只检查日期顺序。5 日 T+1 标签使用第 6 个未来交易日的价格，尾部训练标签可引用验证期价格，验证尾部也可引用测试期价格。</p><p class="action"><strong>修复与验收</strong>　按 LabelSpec 和交易日历按段裁剪或拒绝未成熟标签；覆盖默认与显式窗口、节假日及最短样本。</p><a class="ref" href="#e35">E35</a> <a class="ref" href="#e36">E36</a> <a class="ref" href="#e37">E37</a> <a class="ref" href="#e38">E38</a></article><article><div class="title"><b class="P1">P1</b><h3>滚动 OOS 末段的标签可能取用最终留出期价格</h3></div><p>滚动折按决策日收尾，聚合门禁会读取标签。合成 2149 个工作日的最小窗口中，末个滚动决策日为 2017-03-30，留出期始于 03-31，标签至 04-07 才成熟，折完整性仍可通过。这个反例涉及通用 walk-forward 的选择证据；本次没有访问真实留出集。</p><p class="action"><strong>修复与验收</strong>　选择锁前要求每个参与聚合的标签成熟日严格早于留出首日。覆盖末折贴边、恰好成熟和会话缺口。</p><a class="ref" href="#e39">E39</a> <a class="ref" href="#e40">E40</a> <a class="ref" href="#e41">E41</a> <a class="ref" href="#e42">E42</a></article><article><div class="title"><b class="P1">P1</b><h3>更换标签价格字段仍可能命中旧折断点</h3></div><p>同一期限和窗口下，把 5 日 T+1 标签的 close 换为 open，表达式改变，内存核验得到相同训练断点指纹。命中时虽验证旧文件和谱系，仍缺少与本次标签规格的比对。这会让重跑引用另一项研究的折证据。</p><p class="action"><strong>修复与验收</strong>　将规范化 LabelSpec 和实际影响拟合的输入纳入指纹；命中时再校验清单。用相同 horizon 的 open/close 做负例。</p><a class="ref" href="#e43">E43</a> <a class="ref" href="#e44">E44</a> <a class="ref" href="#e45">E45</a> <a class="ref" href="#e46">E46</a></article><article><div class="title"><b class="P1">P1</b><h3>v2 可把缺失权重导出成零目标</h3></div><p>当输入行有证券代码但缺少权重键时，构造器默认 0.0；全零组合仍满足总敞口上限。混合列表中的非对象行还会被导出入口过滤。合成目标已验证前一种情况；接收方可能把它解释为显式零权重。</p><p class="action"><strong>修复与验收</strong>　强制每行具有权重且类型正确。新增缺字段、混杂行与显式零三类测试，失败不生成清单。</p><a class="ref" href="#e47">E47</a> <a class="ref" href="#e48">E48</a> <a class="ref" href="#e49">E49</a></article><article><div class="title"><b class="P1">P1</b><h3>v2 交接时，摘要头与实际发送字节可以不同</h3></div><p>队列取磁盘清单的 SHA-256。HTTP 客户端解析并紧凑重编码 JSON，照用原摘要。普通格式化清单会改变字节，严格按请求体复核的接收端会拒收。现有测试输入已是紧凑 JSON，未验证真实外部接收结果。</p><p class="action"><strong>修复与验收</strong>　发送经校验的原始字节；从正式导出器生成格式化清单，在模拟接收端断言请求体哈希与头一致，再核验外部可读取引用载荷。</p><a class="ref" href="#e50">E50</a> <a class="ref" href="#e51">E51</a> <a class="ref" href="#e52">E52</a> <a class="ref" href="#e53">E53</a></article><article><div class="title"><b class="P1">P1</b><h3>信号重放可以让健康文件与登记状态相互矛盾</h3></div><p>信号 ID 取决于部署、数据、日期和评分。模型年龄或日同步状态变化时，重放仍会覆盖同 ID 的证明、分数与健康文件；数据库遇到既有 ID 直接返回。于是先前登记 PASS 的信号可能指向 REJECTED 文件。</p><p class="action"><strong>修复与验收</strong>　把健康复核作为独立记录，保证已登记产物不可覆盖；固定评分并改变时钟与日同步状态，验证数据库和文件一致。</p><a class="ref" href="#e54">E54</a> <a class="ref" href="#e55">E55</a> <a class="ref" href="#e56">E56</a> <a class="ref" href="#e57">E57</a> <a class="ref" href="#e58">E58</a></article><article><div class="title"><b class="P1">P1</b><h3>两种定时模板绕过统一运行归档</h3></div><p>systemd 和 launchd 均调用基础 daily-run 模块；安装入口的包装器才会在成功或失败时记录统一 run manifest。定时任务仍可产生本地日清单，但 run inspect / reproduce 缺少这次调度的统一记录。</p><p class="action"><strong>修复与验收</strong>　让两种调度模板指向同一归档入口；验证渲染后的模块与成功、失败两种归档路径。</p><a class="ref" href="#e59">E59</a> <a class="ref" href="#e60">E60</a> <a class="ref" href="#e61">E61</a> <a class="ref" href="#e62">E62</a></article><article><div class="title"><b class="P1">P1</b><h3>复权历史响应不完整时，有效的旧因子可能被移出暂存分区</h3></div><p>主线从配置起点单次取历史，外连接将远端缺行也视作修订。暂存修复先移除该证券，再仅加回返回的记录。如果本地历史更早或端点截断，原有因子可能消失，后续调整价格及研究输入受影响。</p><p class="action"><strong>修复与验收</strong>　合并前验证本地最早日期、分页终止与日期覆盖；模拟截断和旧缓存恢复，要求未证实删除的历史记录保留。分支已实现起点与分页修复。</p><a class="ref" href="#e63">E63</a> <a class="ref" href="#e64">E64</a> <a class="ref" href="#e65">E65</a> <a class="ref" href="#e66">E66</a></article><article><div class="title"><b class="P1">P1</b><h3>历史修订可能令研究视图超出绑定发布的截止日</h3></div><p>主线有历史日期变更时，以最大变更日作为 DataRelease 截止日。全量 staging 只限起点，随后从本地已有分区直接 dump。若仅修订旧日而本地已有后续行情，候选视图可含较晚日期；从同一发布重新物化时又会裁剪回截止日。此为静态可达条件，尚无既有发布受影响的实测结论。</p><p class="action"><strong>修复与验收</strong>　在同一目标 end 上冻结、物化和断言日历范围；构造「旧日修订＋已有更新行情」夹具，比较独立重放与直接 dump 的日历和内容。</p><a class="ref" href="#e67">E67</a> <a class="ref" href="#e68">E68</a> <a class="ref" href="#e69">E69</a> <a class="ref" href="#e70">E70</a></article><article><div class="title"><b class="P2">P2</b><h3>并发 drain 可把 ACK 改回 PENDING</h3></div><p>两个消费者可先后读到同一待发送项。一个发送成功，另一个超时后无条件更新为 PENDING，已确认项再次进入重试。串行去重测试不能证明此交错安全。</p><p class="action"><strong>修复与验收</strong>　通过条件更新保持 ACK 单调；同时领取时使用租约或等价机制。让两个 worker 按「成功后失败」顺序交错测试。</p><a class="ref" href="#e71">E71</a> <a class="ref" href="#e72">E72</a> <a class="ref" href="#e73">E73</a></article><article><div class="title"><b class="P2">P2</b><h3>反馈快照重用输出路径会覆盖旧证据</h3></div><p>标签和预测评估均先写数据再写侧车。旧路径遇到不同输入可被覆盖；若进程在两步间退出，旧侧车摘要会对应新载荷，影响审计与恢复。</p><p class="action"><strong>修复与验收</strong>　按内容身份定位，拒绝同路径不同内容，通过临时目录成组提交。测试重试和两次写入之间中断。</p><a class="ref" href="#e74">E74</a> <a class="ref" href="#e75">E75</a> <a class="ref" href="#e76">E76</a> <a class="ref" href="#e77">E77</a></article><article><div class="title"><b class="P2">P2</b><h3>v3 控制指令接受相互矛盾的显式字段</h3></div><p>合成 CASH_ONLY 同时指定 DELTA 与 UNCHANGED，规范化后变成 FULL_SNAPSHOT 与 ZERO_TARGET。消费者拿到的是确定的指令，但生成者输入中的冲突未被报告。</p><p class="action"><strong>修复与验收</strong>　在生成身份前拒绝与指令状态不兼容的显式字段，对现金、撤销、无信号分别增加反例。</p><a class="ref" href="#e78">E78</a> <a class="ref" href="#e79">E79</a></article><article><div class="title"><b class="P2">P2</b><h3>并列评分会让诊断的高低组合重叠</h3></div><p>两端均保留输入顺序中的首批并列项。在 60 个同分证券、K=30 的合成例子中，两边交集为 30，计算的高低组合收益差恒为零。</p><p class="action"><strong>修复与验收</strong>　冻结并版本化互斥的并列处理，或在无法区分时标记指标不可得；加入全同分与部分并列测试。</p><a class="ref" href="#e80">E80</a> <a class="ref" href="#e81">E81</a></article><article><div class="title"><b class="P2">P2</b><h3>模块 CLI 和安装入口对 run 的解析不同</h3></div><p>只读 --help 复现：模块入口 run inspect 返回 2，项目声明的安装入口返回 0；ops-ack --entity run 在两个入口分别返回 0、2。后者在全部参数中搜索 run，把选项值也当作命令。</p><p class="action"><strong>修复与验收</strong>　统一模块与安装入口，仅按子命令位置分派；为两组参数在两个入口上建立对称测试。</p><a class="ref" href="#e82">E82</a> <a class="ref" href="#e83">E83</a> <a class="ref" href="#e84">E84</a> <a class="ref" href="#e85">E85</a></article><article><div class="title"><b class="P2">P2</b><h3>归档目录已有同名清单时，完整活动副本可能被移除</h3></div><p>归档冲突仅以 manifest 模式核验已有目录，随后删除活动目录。如果归档载荷已缺失或损坏，清单仍可通过，之后难以重放该发布。正常归档测试覆盖了清单重放。</p><p class="action"><strong>修复与验收</strong>　在移除源前核对目标发布 ID 并深验全部载荷，损坏时保留源；增加损坏归档的恢复回归。</p><a class="ref" href="#e86">E86</a> <a class="ref" href="#e87">E87</a> <a class="ref" href="#e88">E88</a></article></section><section id="branch"><h2>分支差异与集成风险</h2><p>主线 <code>57bf977d745e990367558a80a5f61fe5070643f9</code><br>工作分支 fix/factor-history-window <code>acdeb89c7183ae3ef914363b3d4065d5ad33e727</code><br>共同祖先 <code>231786eef220adc56361777bbfb852ea01c63aea</code>。分叉后主线独有 3 个提交（含一次合并），工作分支独有 9 个提交，后者涉及 7 个实现文件和 8 个测试文件。</p><div class="scroll" tabindex="0"><table><thead><tr><th>分支提交</th><th>增加的行为</th><th>集成时要保留或验证</th></tr></thead><tbody><tr><td>2673d4b · f48b2ec</td><td>复权历史请求向本地最早日期回溯，并分页取至终止页。</td><td>缓存沿用 plan ID 与证券代码；已有旧响应可跳过新查询。测试改变窗口、终止页和从旧计划恢复。<a class="ref" href="#e89">E89</a> <a class="ref" href="#e66">E66</a></td></tr><tr><td>badf4f8 · d874d0f</td><td>北交所开市前调整 daily_basic 覆盖率分母；增加从分区载荷重建 Bronze 清单的方法。</td><td>该方法目前有 Python API 和单测，未找到运维命令入口。已有可信摘要与载荷冲突时也会改写，应先拒绝并保留证据。主线 #148 也更改覆盖率；逐场景核对排除口径。清单修复只作用于可变 Bronze，已有不一致摘要须独立确认。<a class="ref" href="#e90">E90</a> <a class="ref" href="#e91">E91</a></td></tr><tr><td>26cdf3a · d0ca138 · b18a38d</td><td>限制整理范围、复用 PIT 身份，全量 staging 按列名合并 schema、按起始日过滤并剔除空代码。</td><td>主线也包含 PIT 摘要复用及 normalize 修订；取同一历史区间和 PIT 版本，比较行数、主键、标签可见日及内容哈希。<a class="ref" href="#e92">E92</a></td></tr><tr><td>bf99d0a</td><td>数据路径失效时尝试改用清单父目录，支持旧注册表迁移。</td><td>用深度验证证明新位置有对应内容；父目录存在本身不足以证明身份。<a class="ref" href="#e93">E93</a></td></tr><tr><td>acdeb89</td><td>行业映射过滤非股票成员。主线 #149 同时处理晚于覆盖结束日才生效的成分。</td><td>分支单独处理未来成分时可构造逆区间并失败。集成必须同时运行未来生效和非股票成员两类用例。<a class="ref" href="#e94">E94</a> <a class="ref" href="#e95">E95</a> <a class="ref" href="#e96">E96</a></td></tr></tbody></table></div></section><section id="documentation"><h2>文档审核</h2><p>现行操作以带状态的文档和实际入口交叉核验。根目录 7 份 Markdown 与 docs/ 下全部 66 份 Markdown 已列入下方索引；其中包含已迁移的 QMT 中文手册。项目的文档检查还扫描 examples、scripts、contracts 和 .agents 下的 Markdown。</p><div class="scroll" tabindex="0"><table><thead><tr><th>主题</th><th>审核结论</th><th>建议</th></tr></thead><tbody><tr><td>路线图入口</td><td>MkDocs 导航指向的站内路线图仍以 PR #57 为近期节点，根 ROADMAP 已记录第二轮 #128。current_state 的文档审阅基线停在 86b0bac。<a class="ref" href="#e97">E97</a> <a class="ref" href="#e98">E98</a> <a class="ref" href="#e99">E99</a> <a class="ref" href="#e1">E01</a></td><td>保留冻结证书原始提交；在活动入口指向最近合并、验收记录和复验日期。</td></tr><tr><td>跨仓契约</td><td>AGENTS.md 写明 v2 交接；架构文档列 v3 当前、v2 兼容。代码显示本地 v3 导出与常规 v2 交付并存。<a class="ref" href="#e100">E100</a> <a class="ref" href="#e101">E101</a> <a class="ref" href="#e102">E102</a> <a class="ref" href="#e103">E103</a></td><td>按导出 API、CLI、outbox、外部接收器列支持版本与最后一次端到端证据。</td></tr><tr><td>命令与调度</td><td>文档把模块入口与 tq-daily-run 描述为等价，实际统一归档行为不同。基准对标页也直接调用基础模块。<a class="ref" href="#e104">E104</a> <a class="ref" href="#e105">E105</a></td><td>统一示例及实际入口，并从文档命令生成只读帮助和归档联测。</td></tr><tr><td>覆盖率治理</td><td>工作指引给出 60%。CI 步骤名写 85%，实际脚本以 77.9% 阻断全仓、85% 为全仓目标、85% 为有基线时的改动行门槛。<a class="ref" href="#e106">E106</a> <a class="ref" href="#e107">E107</a> <a class="ref" href="#e108">E108</a></td><td>把三种数值分列；发布验收需核对实际门禁输出。</td></tr><tr><td>自动检查边界</td><td>本次文档检查返回 0 条；实现校验本地目标和 CLI 名称，跳过网页链接及页内锚点，无法证明参数组合、运行语义或里程碑仍有效。<a class="ref" href="#e109">E109</a> <a class="ref" href="#e110">E110</a></td><td>对入口示例补跨入口测试，对现行状态增加可追溯的验收链接。</td></tr></tbody></table></div><details><summary>文档清单与状态分布 · 根目录 7 / ACTIVE 55 / MOVED 2 / FROZEN 3 / HISTORICAL 5 / DEPRECATED 1</summary><div class="scroll" tabindex="0"><table><thead><tr><th>文件（固定提交）</th><th>状态</th><th>文档自报复核日</th></tr></thead><tbody><tr><td><a href="https://github.com/magic-alt/qlib-platform/blob/57bf977d745e990367558a80a5f61fe5070643f9/AGENTS.md">AGENTS.md</a></td><td>根目录</td><td>—</td></tr><tr><td><a href="https://github.com/magic-alt/qlib-platform/blob/57bf977d745e990367558a80a5f61fe5070643f9/CHANGELOG.md">CHANGELOG.md</a></td><td>根目录</td><td>—</td></tr><tr><td><a href="https://github.com/magic-alt/qlib-platform/blob/57bf977d745e990367558a80a5f61fe5070643f9/CODE_OF_CONDUCT.md">CODE_OF_CONDUCT.md</a></td><td>根目录</td><td>—</td></tr><tr><td><a href="https://github.com/magic-alt/qlib-platform/blob/57bf977d745e990367558a80a5f61fe5070643f9/CONTRIBUTING.md">CONTRIBUTING.md</a></td><td>根目录</td><td>—</td></tr><tr><td><a href="https://github.com/magic-alt/qlib-platform/blob/57bf977d745e990367558a80a5f61fe5070643f9/README.md">README.md</a></td><td>根目录</td><td>—</td></tr><tr><td><a href="https://github.com/magic-alt/qlib-platform/blob/57bf977d745e990367558a80a5f61fe5070643f9/ROADMAP.md">ROADMAP.md</a></td><td>根目录</td><td>—</td></tr><tr><td><a href="https://github.com/magic-alt/qlib-platform/blob/57bf977d745e990367558a80a5f61fe5070643f9/SECURITY.md">SECURITY.md</a></td><td>根目录</td><td>—</td></tr><tr><td><a href="https://github.com/magic-alt/qlib-platform/blob/57bf977d745e990367558a80a5f61fe5070643f9/docs/OPERATIONS_RUNBOOK.md">docs/OPERATIONS_RUNBOOK.md</a></td><td>ACTIVE</td><td>2026-08-31</td></tr><tr><td><a href="https://github.com/magic-alt/qlib-platform/blob/57bf977d745e990367558a80a5f61fe5070643f9/docs/QMT_%E6%9E%81%E9%80%9F%E7%AD%96%E7%95%A5%E4%BA%A4%E6%98%93%E7%B3%BB%E7%BB%9F_%E4%BD%BF%E7%94%A8%E6%95%99%E7%A8%8B%E4%B8%8EAPI%E6%8E%A5%E5%8F%A3%E8%AF%B4%E6%98%8E.md">docs/QMT_极速策略交易系统_使用教程与API接口说明.md</a></td><td>MOVED</td><td>2026-08-28</td></tr><tr><td><a href="https://github.com/magic-alt/qlib-platform/blob/57bf977d745e990367558a80a5f61fe5070643f9/docs/alpha_research_stability.md">docs/alpha_research_stability.md</a></td><td>ACTIVE</td><td>2026-08-31</td></tr><tr><td><a href="https://github.com/magic-alt/qlib-platform/blob/57bf977d745e990367558a80a5f61fe5070643f9/docs/architecture.md">docs/architecture.md</a></td><td>ACTIVE</td><td>2026-09-17</td></tr><tr><td><a href="https://github.com/magic-alt/qlib-platform/blob/57bf977d745e990367558a80a5f61fe5070643f9/docs/architecture_boundary.md">docs/architecture_boundary.md</a></td><td>ACTIVE</td><td>2026-09-15</td></tr><tr><td><a href="https://github.com/magic-alt/qlib-platform/blob/57bf977d745e990367558a80a5f61fe5070643f9/docs/artifact_contract_v2.md">docs/artifact_contract_v2.md</a></td><td>ACTIVE</td><td>2026-09-14</td></tr><tr><td><a href="https://github.com/magic-alt/qlib-platform/blob/57bf977d745e990367558a80a5f61fe5070643f9/docs/artifact_contract_v3.md">docs/artifact_contract_v3.md</a></td><td>ACTIVE</td><td>2026-09-15</td></tr><tr><td><a href="https://github.com/magic-alt/qlib-platform/blob/57bf977d745e990367558a80a5f61fe5070643f9/docs/ashare_market_realism.md">docs/ashare_market_realism.md</a></td><td>ACTIVE</td><td>2026-09-16</td></tr><tr><td><a href="https://github.com/magic-alt/qlib-platform/blob/57bf977d745e990367558a80a5f61fe5070643f9/docs/cli_reference.md">docs/cli_reference.md</a></td><td>ACTIVE</td><td>2026-08-31</td></tr><tr><td><a href="https://github.com/magic-alt/qlib-platform/blob/57bf977d745e990367558a80a5f61fe5070643f9/docs/configuration.md">docs/configuration.md</a></td><td>ACTIVE</td><td>2026-09-04</td></tr><tr><td><a href="https://github.com/magic-alt/qlib-platform/blob/57bf977d745e990367558a80a5f61fe5070643f9/docs/current_state.md">docs/current_state.md</a></td><td>ACTIVE</td><td>2026-09-15</td></tr><tr><td><a href="https://github.com/magic-alt/qlib-platform/blob/57bf977d745e990367558a80a5f61fe5070643f9/docs/daily_sync.md">docs/daily_sync.md</a></td><td>ACTIVE</td><td>2026-08-31</td></tr><tr><td><a href="https://github.com/magic-alt/qlib-platform/blob/57bf977d745e990367558a80a5f61fe5070643f9/docs/data/semantic-ingestion.md">docs/data/semantic-ingestion.md</a></td><td>ACTIVE</td><td>2026-09-14</td></tr><tr><td><a href="https://github.com/magic-alt/qlib-platform/blob/57bf977d745e990367558a80a5f61fe5070643f9/docs/data_schema.md">docs/data_schema.md</a></td><td>ACTIVE</td><td>2026-08-28</td></tr><tr><td><a href="https://github.com/magic-alt/qlib-platform/blob/57bf977d745e990367558a80a5f61fe5070643f9/docs/full_walk_forward_acceptance.md">docs/full_walk_forward_acceptance.md</a></td><td>FROZEN</td><td>2026-08-28</td></tr><tr><td><a href="https://github.com/magic-alt/qlib-platform/blob/57bf977d745e990367558a80a5f61fe5070643f9/docs/glossary.md">docs/glossary.md</a></td><td>ACTIVE</td><td>2026-08-31</td></tr><tr><td><a href="https://github.com/magic-alt/qlib-platform/blob/57bf977d745e990367558a80a5f61fe5070643f9/docs/history/README.md">docs/history/README.md</a></td><td>HISTORICAL</td><td>2026-08-28</td></tr><tr><td><a href="https://github.com/magic-alt/qlib-platform/blob/57bf977d745e990367558a80a5f61fe5070643f9/docs/history/operations/data_refresh_20260916.md">docs/history/operations/data_refresh_20260916.md</a></td><td>HISTORICAL</td><td>2026-09-16</td></tr><tr><td><a href="https://github.com/magic-alt/qlib-platform/blob/57bf977d745e990367558a80a5f61fe5070643f9/docs/history/qrun/local_alpha158_qrun_backtest.md">docs/history/qrun/local_alpha158_qrun_backtest.md</a></td><td>DEPRECATED</td><td>2026-08-28</td></tr><tr><td><a href="https://github.com/magic-alt/qlib-platform/blob/57bf977d745e990367558a80a5f61fe5070643f9/docs/history/research/alpha_research_candidate_program.md">docs/history/research/alpha_research_candidate_program.md</a></td><td>HISTORICAL</td><td>2026-08-28</td></tr><tr><td><a href="https://github.com/magic-alt/qlib-platform/blob/57bf977d745e990367558a80a5f61fe5070643f9/docs/history/research/alpha_research_initial_synthesis.md">docs/history/research/alpha_research_initial_synthesis.md</a></td><td>HISTORICAL</td><td>2026-08-28</td></tr><tr><td><a href="https://github.com/magic-alt/qlib-platform/blob/57bf977d745e990367558a80a5f61fe5070643f9/docs/history/research/p0_research_baseline.md">docs/history/research/p0_research_baseline.md</a></td><td>HISTORICAL</td><td>2026-08-28</td></tr><tr><td><a href="https://github.com/magic-alt/qlib-platform/blob/57bf977d745e990367558a80a5f61fe5070643f9/docs/identity_and_lineage.md">docs/identity_and_lineage.md</a></td><td>ACTIVE</td><td>2026-08-31</td></tr><tr><td><a href="https://github.com/magic-alt/qlib-platform/blob/57bf977d745e990367558a80a5f61fe5070643f9/docs/index.md">docs/index.md</a></td><td>ACTIVE</td><td>2026-09-02</td></tr><tr><td><a href="https://github.com/magic-alt/qlib-platform/blob/57bf977d745e990367558a80a5f61fe5070643f9/docs/institutional_control_plane.md">docs/institutional_control_plane.md</a></td><td>ACTIVE</td><td>2026-09-17</td></tr><tr><td><a href="https://github.com/magic-alt/qlib-platform/blob/57bf977d745e990367558a80a5f61fe5070643f9/docs/local_research_quickstart.md">docs/local_research_quickstart.md</a></td><td>ACTIVE</td><td>2026-09-04</td></tr><tr><td><a href="https://github.com/magic-alt/qlib-platform/blob/57bf977d745e990367558a80a5f61fe5070643f9/docs/maintainers/branding.md">docs/maintainers/branding.md</a></td><td>ACTIVE</td><td>2026-09-02</td></tr><tr><td><a href="https://github.com/magic-alt/qlib-platform/blob/57bf977d745e990367558a80a5f61fe5070643f9/docs/maintainers/releasing.md">docs/maintainers/releasing.md</a></td><td>ACTIVE</td><td>2026-09-02</td></tr><tr><td><a href="https://github.com/magic-alt/qlib-platform/blob/57bf977d745e990367558a80a5f61fe5070643f9/docs/maintainers/repository-governance.md">docs/maintainers/repository-governance.md</a></td><td>ACTIVE</td><td>2026-09-02</td></tr><tr><td><a href="https://github.com/magic-alt/qlib-platform/blob/57bf977d745e990367558a80a5f61fe5070643f9/docs/maintainers/repository-settings.md">docs/maintainers/repository-settings.md</a></td><td>ACTIVE</td><td>2026-09-02</td></tr><tr><td><a href="https://github.com/magic-alt/qlib-platform/blob/57bf977d745e990367558a80a5f61fe5070643f9/docs/model_lifecycle.md">docs/model_lifecycle.md</a></td><td>ACTIVE</td><td>2026-08-31</td></tr><tr><td><a href="https://github.com/magic-alt/qlib-platform/blob/57bf977d745e990367558a80a5f61fe5070643f9/docs/multi_asset_research_profiles.md">docs/multi_asset_research_profiles.md</a></td><td>ACTIVE</td><td>2026-09-15</td></tr><tr><td><a href="https://github.com/magic-alt/qlib-platform/blob/57bf977d745e990367558a80a5f61fe5070643f9/docs/official_alpha158_parity.md">docs/official_alpha158_parity.md</a></td><td>ACTIVE</td><td>2026-09-16</td></tr><tr><td><a href="https://github.com/magic-alt/qlib-platform/blob/57bf977d745e990367558a80a5f61fe5070643f9/docs/operations/daily-research.md">docs/operations/daily-research.md</a></td><td>ACTIVE</td><td>2026-09-16</td></tr><tr><td><a href="https://github.com/magic-alt/qlib-platform/blob/57bf977d745e990367558a80a5f61fe5070643f9/docs/operations/health-and-observability.md">docs/operations/health-and-observability.md</a></td><td>ACTIVE</td><td>2026-08-31</td></tr><tr><td><a href="https://github.com/magic-alt/qlib-platform/blob/57bf977d745e990367558a80a5f61fe5070643f9/docs/operations/incident-response.md">docs/operations/incident-response.md</a></td><td>ACTIVE</td><td>2026-08-31</td></tr><tr><td><a href="https://github.com/magic-alt/qlib-platform/blob/57bf977d745e990367558a80a5f61fe5070643f9/docs/operations/outbox.md">docs/operations/outbox.md</a></td><td>ACTIVE</td><td>2026-08-31</td></tr><tr><td><a href="https://github.com/magic-alt/qlib-platform/blob/57bf977d745e990367558a80a5f61fe5070643f9/docs/operations/production_config_ratchet.md">docs/operations/production_config_ratchet.md</a></td><td>ACTIVE</td><td>2026-09-16</td></tr><tr><td><a href="https://github.com/magic-alt/qlib-platform/blob/57bf977d745e990367558a80a5f61fe5070643f9/docs/operations/recovery.md">docs/operations/recovery.md</a></td><td>ACTIVE</td><td>2026-08-31</td></tr><tr><td><a href="https://github.com/magic-alt/qlib-platform/blob/57bf977d745e990367558a80a5f61fe5070643f9/docs/operations/sre-slo-and-game-day.md">docs/operations/sre-slo-and-game-day.md</a></td><td>ACTIVE</td><td>2026-09-17</td></tr><tr><td><a href="https://github.com/magic-alt/qlib-platform/blob/57bf977d745e990367558a80a5f61fe5070643f9/docs/p0_p4_repository_recertification.md">docs/p0_p4_repository_recertification.md</a></td><td>FROZEN</td><td>2026-09-06</td></tr><tr><td><a href="https://github.com/magic-alt/qlib-platform/blob/57bf977d745e990367558a80a5f61fe5070643f9/docs/p4_qlib_superset_contract.md">docs/p4_qlib_superset_contract.md</a></td><td>ACTIVE</td><td>2026-09-05</td></tr><tr><td><a href="https://github.com/magic-alt/qlib-platform/blob/57bf977d745e990367558a80a5f61fe5070643f9/docs/p5_enterprise_research_management.md">docs/p5_enterprise_research_management.md</a></td><td>ACTIVE</td><td>2026-09-06</td></tr><tr><td><a href="https://github.com/magic-alt/qlib-platform/blob/57bf977d745e990367558a80a5f61fe5070643f9/docs/p5_execution_research.md">docs/p5_execution_research.md</a></td><td>ACTIVE</td><td>2026-09-06</td></tr><tr><td><a href="https://github.com/magic-alt/qlib-platform/blob/57bf977d745e990367558a80a5f61fe5070643f9/docs/p5_institutional_research_platform.md">docs/p5_institutional_research_platform.md</a></td><td>ACTIVE</td><td>2026-09-06</td></tr><tr><td><a href="https://github.com/magic-alt/qlib-platform/blob/57bf977d745e990367558a80a5f61fe5070643f9/docs/package_architecture.md">docs/package_architecture.md</a></td><td>ACTIVE</td><td>2026-09-04</td></tr><tr><td><a href="https://github.com/magic-alt/qlib-platform/blob/57bf977d745e990367558a80a5f61fe5070643f9/docs/portfolio_v2_rank_buffer.md">docs/portfolio_v2_rank_buffer.md</a></td><td>ACTIVE</td><td>2026-08-31</td></tr><tr><td><a href="https://github.com/magic-alt/qlib-platform/blob/57bf977d745e990367558a80a5f61fe5070643f9/docs/production_feedback.md">docs/production_feedback.md</a></td><td>ACTIVE</td><td>2026-08-31</td></tr><tr><td><a href="https://github.com/magic-alt/qlib-platform/blob/57bf977d745e990367558a80a5f61fe5070643f9/docs/production_ml_phase4.md">docs/production_ml_phase4.md</a></td><td>ACTIVE</td><td>2026-08-31</td></tr><tr><td><a href="https://github.com/magic-alt/qlib-platform/blob/57bf977d745e990367558a80a5f61fe5070643f9/docs/professional_research_engines.md">docs/professional_research_engines.md</a></td><td>ACTIVE</td><td>2026-09-05</td></tr><tr><td><a href="https://github.com/magic-alt/qlib-platform/blob/57bf977d745e990367558a80a5f61fe5070643f9/docs/professional_research_p1_p3.md">docs/professional_research_p1_p3.md</a></td><td>ACTIVE</td><td>2026-09-05</td></tr><tr><td><a href="https://github.com/magic-alt/qlib-platform/blob/57bf977d745e990367558a80a5f61fe5070643f9/docs/project/good-first-issues.md">docs/project/good-first-issues.md</a></td><td>ACTIVE</td><td>2026-09-02</td></tr><tr><td><a href="https://github.com/magic-alt/qlib-platform/blob/57bf977d745e990367558a80a5f61fe5070643f9/docs/project/roadmap.md">docs/project/roadmap.md</a></td><td>ACTIVE</td><td>2026-09-02</td></tr><tr><td><a href="https://github.com/magic-alt/qlib-platform/blob/57bf977d745e990367558a80a5f61fe5070643f9/docs/qlib_data_platform.md">docs/qlib_data_platform.md</a></td><td>ACTIVE</td><td>2026-08-28</td></tr><tr><td><a href="https://github.com/magic-alt/qlib-platform/blob/57bf977d745e990367558a80a5f61fe5070643f9/docs/qlib_native_compatibility.md">docs/qlib_native_compatibility.md</a></td><td>ACTIVE</td><td>2026-09-16</td></tr><tr><td><a href="https://github.com/magic-alt/qlib-platform/blob/57bf977d745e990367558a80a5f61fe5070643f9/docs/qmt_gateway.md">docs/qmt_gateway.md</a></td><td>MOVED</td><td>2026-08-28</td></tr><tr><td><a href="https://github.com/magic-alt/qlib-platform/blob/57bf977d745e990367558a80a5f61fe5070643f9/docs/research_baselines.md">docs/research_baselines.md</a></td><td>ACTIVE</td><td>2026-09-05</td></tr><tr><td><a href="https://github.com/magic-alt/qlib-platform/blob/57bf977d745e990367558a80a5f61fe5070643f9/docs/research_infrastructure_certification.md">docs/research_infrastructure_certification.md</a></td><td>FROZEN</td><td>2026-08-31</td></tr><tr><td><a href="https://github.com/magic-alt/qlib-platform/blob/57bf977d745e990367558a80a5f61fe5070643f9/docs/research_lifecycle.md">docs/research_lifecycle.md</a></td><td>ACTIVE</td><td>2026-08-28</td></tr><tr><td><a href="https://github.com/magic-alt/qlib-platform/blob/57bf977d745e990367558a80a5f61fe5070643f9/docs/research_pipeline_ux.md">docs/research_pipeline_ux.md</a></td><td>ACTIVE</td><td>2026-09-15</td></tr><tr><td><a href="https://github.com/magic-alt/qlib-platform/blob/57bf977d745e990367558a80a5f61fe5070643f9/docs/research_platform_epic104_closeout.md">docs/research_platform_epic104_closeout.md</a></td><td>ACTIVE</td><td>2026-09-15</td></tr><tr><td><a href="https://github.com/magic-alt/qlib-platform/blob/57bf977d745e990367558a80a5f61fe5070643f9/docs/research_web_dashboard.md">docs/research_web_dashboard.md</a></td><td>ACTIVE</td><td>2026-09-05</td></tr><tr><td><a href="https://github.com/magic-alt/qlib-platform/blob/57bf977d745e990367558a80a5f61fe5070643f9/docs/standalone_sovereignty.md">docs/standalone_sovereignty.md</a></td><td>ACTIVE</td><td>2026-08-28</td></tr><tr><td><a href="https://github.com/magic-alt/qlib-platform/blob/57bf977d745e990367558a80a5f61fe5070643f9/docs/testing_and_certification.md">docs/testing_and_certification.md</a></td><td>ACTIVE</td><td>2026-08-31</td></tr><tr><td><a href="https://github.com/magic-alt/qlib-platform/blob/57bf977d745e990367558a80a5f61fe5070643f9/docs/troubleshooting.md">docs/troubleshooting.md</a></td><td>ACTIVE</td><td>2026-09-04</td></tr><tr><td><a href="https://github.com/magic-alt/qlib-platform/blob/57bf977d745e990367558a80a5f61fe5070643f9/docs/windows_lightgbm_gpu.md">docs/windows_lightgbm_gpu.md</a></td><td>ACTIVE</td><td>2026-08-28</td></tr></tbody></table></div></details></section><section id="checks"><h2>验证记录</h2><p>在两个独立的 Git 快照中使用仓库 .venv 的 Python 3.11.15。PYTHONPATH 优先指向各自 src；数据、缓存与审计输出位于临时目录。以下命令中的 py 代表该解释器。</p><div class="scroll" tabindex="0"><table><thead><tr><th>对象</th><th>命令或范围</th><th>实测结果</th></tr></thead><tbody><tr><td>主线</td><td>py -m ruff check src tests<br>py -m ruff format --check src tests</td><td>通过；514 个文件格式正确。</td></tr><tr><td>主线</td><td>py -m mypy src</td><td>通过；296 个源文件。</td></tr><tr><td>主线</td><td>py scripts/check_docs.py --root .<br>py -m qlib_platform project-audit --root . --output &lt;临时 JSON&gt;</td><td>文档规则 0 项发现；项目规则得分 100/100。规则检查之外的问题见上文。</td></tr><tr><td>主线</td><td>py -m qlib_platform --config configs/pipeline.integrated.yaml validate-qrun-contract</td><td>通过；mismatches 和 uncoveredSemantics 均为空，适用范围为该配置的工作流契约。</td></tr><tr><td>主线专项</td><td>py -m pytest tests/test_stability_program_contract.py tests/test_industry.py tests/test_dataset_registry.py</td><td>16 项通过。</td></tr><tr><td>主线全量</td><td>py -m pytest -rs --cov=src/qlib_platform --cov-report=term-missing --cov-fail-under=60</td><td>1173 通过，2 跳过，20 条警告，覆盖率 81.18%。首轮因环境缺少 Optuna 有 1 项失败；临时补入 constraints 锁定的 Optuna 4.9.0 和 colorlog 6.12.0 后全量复跑。</td></tr><tr><td>主线跳过项</td><td>test_model_bundle.py:184；test_qlib_real_conformance.py:213</td><td>本机缺少 torch；真实 Qlib 一致性场景由专门兼容工作流隔离。未验证远程 CI、改动行覆盖率及跨操作系统矩阵。</td></tr><tr><td>分支专项</td><td>py -m pytest tests/test_daily_sync.py tests/test_data_quality.py tests/test_dataset_registry.py tests/test_industry.py tests/test_normalize.py tests/test_p129_end_to_end_coverage.py tests/test_planned_daily_sync.py tests/test_store.py</td><td>49 项通过，1 条 pandas FutureWarning。基于分支自身提交；不涵盖两侧集成后的结果。</td></tr></tbody></table></div><p>结论范围：未执行生产同步、部署、真实 outbox 投递、诊断写入或交易。未读取真实最终留出集、在线供应商数据和用户原有未跟踪研究产物。模拟样例用于证明可达条件，不据此推断既有运行已经受影响。</p></section><section id="next"><h2>修复顺序与验收</h2><div class="scroll" tabindex="0"><table><thead><tr><th>顺序</th><th>工程动作</th><th>可验收结果</th></tr></thead><tbody><tr><td>1 · 解锁当前诊断</td><td>统一 D00 与 D01–D04 的路径基准，先验证诊断预检及权限。</td><td>同锁六项匹配；真正实现漂移被拒；不开启候选、发布或最终留出。</td></tr><tr><td>2 · 保护研究与数据输入</td><td>补标签成熟边界、断点语义身份及复权历史完整性；将 #149 反例纳入分支集成。</td><td>相邻窗口被拒或正确裁剪，open/close 产生不同指纹；截断或旧缓存不能造成历史因子静默丢失。</td></tr><tr><td>3 · 修复交接和证据一致性</td><td>严格校验目标行、发送原字节；修复信号重放、运行归档和 ACK 单调性。</td><td>模拟接收端按原始字节核对摘要；同一评分的健康复核可对账；两种调度器均有统一清单。</td></tr><tr><td>4 · 更新现状页与验收链接</td><td>统一 CLI 示例、文档导航及覆盖口径；将环境验收与代码里程碑分别记录。</td><td>从站内路线图能找到本轮合并、测试与外部验收状态。</td></tr></tbody></table></div></section><section id="evidence"><h2>固定版本证据索引</h2><p>正文的 E 编号跳到离线源码摘录；展开后可读文件名和行号。完整文件链接指向相应 Git 提交，联网时可查看上下文。</p><div class="source" id="e1"><details><summary>E01　docs/current_state.md:14</summary><pre>  13  | --- | --- |
+  14  | Documentation audit base | `86b0bac9bd9f2d54fd2a2654b8196eb7d6a54639` (2026-09-15); Research Platform Epic #104 closeout base |
+  15  | Reviewed code baseline | `86b0bac9bd9f2d54fd2a2654b8196eb7d6a54639` |
+  16  | Reviewed baseline date | 2026-09-15 |
+  17  | Certified infrastructure baseline | `4f5c5d5` |
+  18  | Certification date | 2026-08-17 |</pre></details><a href="https://github.com/magic-alt/qlib-platform/blob/57bf977d745e990367558a80a5f61fe5070643f9/docs/current_state.md#L14">57bf977 ↗</a></div><div class="source" id="e2"><details><summary>E02　docs/current_state.md:54</summary><pre>  53
+  54  P5-A, P5-B and P5-C were subsequently merged after their dedicated contracts and full repository gates. P5-D starts only from the merged P5-C baseline and must establish its own deterministic enterprise-management and repository-wide 85% unit-coverage contract before it is complete.
+  55
+  56  Research Platform Epic #104 is a software/interface closeout on the 2026-09-15 reviewed baseline. The machine-readable capability and governance matrix is `contracts/research-platform-epic104.v1.json`, with interpretation in [Research Platform Epic #104 closeout](research_platform_epic104_closeout.md). `RESEARCH_SOFTWARE_COMPLETE` means the research repository implementation is closed; it does not mean the paired LEAN execution path is production-certified.
+  57
+  58  Weak research results are still attributed first to alpha, regime, model or portfolio research when no certified invariant produces contradictory evidence. This attribution policy is not a substitute for revalidating material behavioral changes.</pre></details><a href="https://github.com/magic-alt/qlib-platform/blob/57bf977d745e990367558a80a5f61fe5070643f9/docs/current_state.md#L54">57bf977 ↗</a></div><div class="source" id="e3"><details><summary>E03　docs/p5_enterprise_research_management.md:123</summary><pre> 122
+ 123  P5-D is complete only when one immutable PR head passes:
+ 124
+ 125  - P5-A risk contract;
+ 126  - P5-B portfolio contract;
+ 127  - P5-C execution contract;</pre></details><a href="https://github.com/magic-alt/qlib-platform/blob/57bf977d745e990367558a80a5f61fe5070643f9/docs/p5_enterprise_research_management.md#L123">57bf977 ↗</a></div><div class="source" id="e4"><details><summary>E04　docs/current_state.md:23</summary><pre>  22  | P5-C acceptance | `COMPLETE / MERGED`; PR #101, merge `34dc33f6a2a56d87f9e67a2291809a4c52d0c158` |
+  23  | Research Platform Epic #104 | `RESEARCH_SOFTWARE_COMPLETE`; #105–#110 merged; paired LEAN #58 remains external execution evidence |
+  24  | Active infrastructure program | P5-D / Enterprise Research Management |
+  25  | Active research program | Phase 3-D / `ashare_alpha_stability_phase3_v1` |
+  26  | Permitted Phase 3 scope | P3-D00 through P3-D04 diagnostics |
+  27  | Formal candidates | Disallowed |</pre></details><a href="https://github.com/magic-alt/qlib-platform/blob/57bf977d745e990367558a80a5f61fe5070643f9/docs/current_state.md#L23">57bf977 ↗</a></div><div class="source" id="e5"><details><summary>E05　docs/operations/daily-research.md:100</summary><pre>  99
+ 100  The daily DAG supports an immutable-dataset regression node. It is deliberately disabled in the standalone default until the separate Qlib/TuShare official-parity baseline is certified. To execute it explicitly:
+ 101
+ 102  ```powershell
+ 103  tq-daily-run --as-of &lt;YYYY-MM-DD&gt; --regression
+ 104  ```</pre></details><a href="https://github.com/magic-alt/qlib-platform/blob/57bf977d745e990367558a80a5f61fe5070643f9/docs/operations/daily-research.md#L100">57bf977 ↗</a></div><div class="source" id="e6"><details><summary>E06　docs/official_alpha158_parity.md:45</summary><pre>  44
+  45  ## Manual golden checks
+  46
+  47  Before a real vendor result can pass, provide a YAML evidence file with at least two CSI300 rebalance checks and two corporate-action/adjustment checks. Evidence should identify the date/symbol and the external source or manual calculation used to verify the point-in-time result.
+  48
+  49  ```yaml</pre></details><a href="https://github.com/magic-alt/qlib-platform/blob/57bf977d745e990367558a80a5f61fe5070643f9/docs/official_alpha158_parity.md#L45">57bf977 ↗</a></div><div class="source" id="e7"><details><summary>E07　docs/operations/sre-slo-and-game-day.md:113</summary><pre> 112
+ 113  Supported deterministic fixtures:
+ 114
+ 115  - `provider-late`
+ 116  - `provider-429`
+ 117  - `schema-drift`</pre></details><a href="https://github.com/magic-alt/qlib-platform/blob/57bf977d745e990367558a80a5f61fe5070643f9/docs/operations/sre-slo-and-game-day.md#L113">57bf977 ↗</a></div><div class="source" id="e8"><details><summary>E08　docs/institutional_control_plane.md:22</summary><pre>  21  Execution backend
+  22    LocalExecutionBackend (golden reference)
+  23    FakeWorkerExecutionBackend (queue/worker contract fixture)
+  24    future batch/container/worker adapters
+  25              |
+  26              | versioned descriptor/config/artifact refs</pre></details><a href="https://github.com/magic-alt/qlib-platform/blob/57bf977d745e990367558a80a5f61fe5070643f9/docs/institutional_control_plane.md#L22">57bf977 ↗</a></div><div class="source" id="e9"><details><summary>E09　docs/current_state.md:25</summary><pre>  24  | Active infrastructure program | P5-D / Enterprise Research Management |
+  25  | Active research program | Phase 3-D / `ashare_alpha_stability_phase3_v1` |
+  26  | Permitted Phase 3 scope | P3-D00 through P3-D04 diagnostics |
+  27  | Formal candidates | Disallowed |
+  28  | Model selection | Disallowed |
+  29  | Final holdout | `SEALED`; access disallowed |</pre></details><a href="https://github.com/magic-alt/qlib-platform/blob/57bf977d745e990367558a80a5f61fe5070643f9/docs/current_state.md#L25">57bf977 ↗</a></div><div class="source" id="e10"><details><summary>E10　src/qlib_platform/research/contracts/stability_program.py:212</summary><pre> 211
+ 212      final_holdout = _mapping(raw.get(&quot;finalHoldout&quot;), &quot;finalHoldout&quot;)
+ 213      if (
+ 214          final_holdout.get(&quot;inheritedFromPhase2&quot;) is not True
+ 215          or final_holdout.get(&quot;accessAllowed&quot;) is not False
+ 216      ):</pre></details><a href="https://github.com/magic-alt/qlib-platform/blob/57bf977d745e990367558a80a5f61fe5070643f9/src/qlib_platform/research/contracts/stability_program.py#L212">57bf977 ↗</a></div><div class="source" id="e11"><details><summary>E11　src/qlib_platform/releases/file_store.py:143</summary><pre> 142
+ 143      def verify(self, release: DataRelease) -&gt; VerificationResult:
+ 144          verified = verify_data_release(
+ 145              release.data_root,
+ 146              release.manifest_path,
+ 147              configured_id=release.data_release_id,</pre></details><a href="https://github.com/magic-alt/qlib-platform/blob/57bf977d745e990367558a80a5f61fe5070643f9/src/qlib_platform/releases/file_store.py#L143">57bf977 ↗</a></div><div class="source" id="e12"><details><summary>E12　src/qlib_platform/datasets/dataset_registry.py:367</summary><pre> 366
+ 367      def promote_research_snapshot(
+ 368          self,
+ 369          *,
+ 370          release_alias: str,
+ 371          data_release_id: str,</pre></details><a href="https://github.com/magic-alt/qlib-platform/blob/57bf977d745e990367558a80a5f61fe5070643f9/src/qlib_platform/datasets/dataset_registry.py#L367">57bf977 ↗</a></div><div class="source" id="e13"><details><summary>E13　tests/test_local_release_publisher.py:1</summary><pre>   1  from __future__ import annotations
+   2
+   3  import json
+   4  import os
+   5  from pathlib import Path</pre></details><a href="https://github.com/magic-alt/qlib-platform/blob/57bf977d745e990367558a80a5f61fe5070643f9/tests/test_local_release_publisher.py#L1">57bf977 ↗</a></div><div class="source" id="e14"><details><summary>E14　src/qlib_platform/data/fundamentals.py:69</summary><pre>  68      if &quot;f_ann_date&quot; in records:
+  69          final_announcement = pd.to_datetime(records[&quot;f_ann_date&quot;], errors=&quot;coerce&quot;).dt.normalize()
+  70          records[&quot;source_ann_date&quot;] = pd.concat([records[&quot;ann_date&quot;], final_announcement], axis=1).max(axis=1)
+  71      else:
+  72          records[&quot;source_ann_date&quot;] = records[&quot;ann_date&quot;]
+  73      records[&quot;ingest_time&quot;] = pd.to_datetime(</pre></details><a href="https://github.com/magic-alt/qlib-platform/blob/57bf977d745e990367558a80a5f61fe5070643f9/src/qlib_platform/data/fundamentals.py#L69">57bf977 ↗</a></div><div class="source" id="e15"><details><summary>E15　tests/test_fundamentals.py:20</summary><pre>  19
+  20  def test_pit_fundamentals_do_not_leak_before_announcement():
+  21      reports = pd.DataFrame(
+  22          {
+  23              &quot;ts_code&quot;: [&quot;000001.SZ&quot;],
+  24              &quot;end_date&quot;: [&quot;2025-12-31&quot;],</pre></details><a href="https://github.com/magic-alt/qlib-platform/blob/57bf977d745e990367558a80a5f61fe5070643f9/tests/test_fundamentals.py#L20">57bf977 ↗</a></div><div class="source" id="e16"><details><summary>E16　src/qlib_platform/data/normalize.py:318</summary><pre> 317
+ 318      factor = df[&quot;adj_factor&quot;] / base_adj_close
+ 319      for col in (&quot;open&quot;, &quot;high&quot;, &quot;low&quot;, &quot;close&quot;):
+ 320          df[col] = df[col] * factor
+ 321      # Tushare volume is in hands. Qlib adjusted volume is raw shares / factor.
+ 322      df[&quot;volume&quot;] = df[&quot;vol&quot;] * 100.0 / factor</pre></details><a href="https://github.com/magic-alt/qlib-platform/blob/57bf977d745e990367558a80a5f61fe5070643f9/src/qlib_platform/data/normalize.py#L318">57bf977 ↗</a></div><div class="source" id="e17"><details><summary>E17　src/qlib_platform/research/evaluation/walk_forward.py:124</summary><pre> 123              raise ValueError(&quot;fold manifest is missing its split evidence&quot;)
+ 124          train = [str(value) for value in segments[0].get(&quot;train&quot;, [])]
+ 125          fit_window = [str(value) for value in state.get(&quot;fitWindow&quot;, [])]
+ 126          if fit_window != train:
+ 127              raise ValueError(
+ 128                  f&quot;processor fit window does not match fold train window: {fit_window} != {train}&quot;</pre></details><a href="https://github.com/magic-alt/qlib-platform/blob/57bf977d745e990367558a80a5f61fe5070643f9/src/qlib_platform/research/evaluation/walk_forward.py#L124">57bf977 ↗</a></div><div class="source" id="e18"><details><summary>E18　src/qlib_platform/research/workflow/walk_forward.py:188</summary><pre> 187      for manifest in manifests:
+ 188          pred = _read_oos_frame(manifest, &quot;oos_predictions.parquet&quot;, &quot;score&quot;)
+ 189          label = _read_oos_frame(manifest, &quot;oos_labels.parquet&quot;, &quot;label&quot;)
+ 190          if not pred.index.equals(label.index):
+ 191              raise ValueError(&quot;fold prediction and label indexes do not match exactly&quot;)
+ 192          pred_dates = pd.DatetimeIndex(pred.index.get_level_values(&quot;datetime&quot;)).normalize()</pre></details><a href="https://github.com/magic-alt/qlib-platform/blob/57bf977d745e990367558a80a5f61fe5070643f9/src/qlib_platform/research/workflow/walk_forward.py#L188">57bf977 ↗</a></div><div class="source" id="e19"><details><summary>E19　src/qlib_platform/backtesting/prediction_backtest.py:207</summary><pre> 206      source_snapshot: dict[str, Any] | None = None
+ 207      if source_reference.suffix == &quot;.json&quot; or prediction_snapshot_path(source_reference).is_file():
+ 208          pred, source_snapshot = load_prediction_snapshot(source_reference)
+ 209          _validate_snapshot_data_release(settings, pinned_dataset, source_snapshot)
+ 210          pred = pred[[&quot;score&quot;]]
+ 211          payload = source_snapshot[&quot;payload&quot;]</pre></details><a href="https://github.com/magic-alt/qlib-platform/blob/57bf977d745e990367558a80a5f61fe5070643f9/src/qlib_platform/backtesting/prediction_backtest.py#L207">57bf977 ↗</a></div><div class="source" id="e20"><details><summary>E20　tests/test_ashare_market_realism_conformance.py:99</summary><pre>  98
+  99  def test_t_plus_one_and_sellable_quantity_ledger() -&gt; None:
+ 100      bars = pd.DataFrame(
+ 101          [
+ 102              _bar(&quot;2026-01-05&quot;),
+ 103              _bar(&quot;2026-01-06&quot;),</pre></details><a href="https://github.com/magic-alt/qlib-platform/blob/57bf977d745e990367558a80a5f61fe5070643f9/tests/test_ashare_market_realism_conformance.py#L99">57bf977 ↗</a></div><div class="source" id="e21"><details><summary>E21　tests/test_ashare_market_realism_conformance.py:374</summary><pre> 373
+ 374  def test_corporate_action_nav_continuity_and_adjusted_price_guard() -&gt; None:
+ 375      bars = pd.DataFrame(
+ 376          [
+ 377              _bar(&quot;2026-01-05&quot;, open_=10.0, close=10.0, prev_close=9.9),
+ 378              _bar(&quot;2026-01-06&quot;, open_=9.5, close=9.5, prev_close=10.0),</pre></details><a href="https://github.com/magic-alt/qlib-platform/blob/57bf977d745e990367558a80a5f61fe5070643f9/tests/test_ashare_market_realism_conformance.py#L374">57bf977 ↗</a></div><div class="source" id="e22"><details><summary>E22　src/qlib_platform/artifacts/institutional_artifacts.py:178</summary><pre> 177          payload_sha = hashlib.sha256(_canonical_bytes(payload)).hexdigest()
+ 178          identity = {
+ 179              &quot;artifactType&quot;: artifact_type.value,
+ 180              &quot;promotionStatus&quot;: promotion_status.value,
+ 181              &quot;dataReleaseId&quot;: context.data_release_id,
+ 182              &quot;universeReleaseId&quot;: context.universe_release_id,</pre></details><a href="https://github.com/magic-alt/qlib-platform/blob/57bf977d745e990367558a80a5f61fe5070643f9/src/qlib_platform/artifacts/institutional_artifacts.py#L178">57bf977 ↗</a></div><div class="source" id="e23"><details><summary>E23　src/qlib_platform/artifacts/institutional_artifacts.py:253</summary><pre> 252      )
+ 253      target_id = publish(
+ 254          ResearchArtifactType.TARGET_PORTFOLIO,
+ 255          target_payload,
+ 256          parents=[signal_id, policy_id],
+ 257          model_release_id=model_id,</pre></details><a href="https://github.com/magic-alt/qlib-platform/blob/57bf977d745e990367558a80a5f61fe5070643f9/src/qlib_platform/artifacts/institutional_artifacts.py#L253">57bf977 ↗</a></div><div class="source" id="e24"><details><summary>E24　src/qlib_platform/artifacts/research_bundle_export.py:378</summary><pre> 377          )
+ 378          artifact_id, _ = build_artifact_identity_v3(
+ 379              artifact_type=artifact_type,
+ 380              promotion_status=status,
+ 381              data_release_id=data_release_id,
+ 382              universe_release_id=universe_release_id,</pre></details><a href="https://github.com/magic-alt/qlib-platform/blob/57bf977d745e990367558a80a5f61fe5070643f9/src/qlib_platform/artifacts/research_bundle_export.py#L378">57bf977 ↗</a></div><div class="source" id="e25"><details><summary>E25　src/qlib_platform/models/model_registry.py:25</summary><pre>  24
+  25      def deploy(self, deployment_id: str, *, device: str = &quot;cpu&quot;) -&gt; dict[str, Any]:
+  26          record = self.state.deployment(deployment_id)
+  27          manifest = json.loads(record[&quot;metadata_json&quot;])
+  28          root = self.settings.paths.models / &quot;deployments&quot; / deployment_id
+  29          loaded = load_model_bundle(root, device=device, verify_parity=True)</pre></details><a href="https://github.com/magic-alt/qlib-platform/blob/57bf977d745e990367558a80a5f61fe5070643f9/src/qlib_platform/models/model_registry.py#L25">57bf977 ↗</a></div><div class="source" id="e26"><details><summary>E26　src/qlib_platform/runtime/daily_signal_runner.py:113</summary><pre> 112          notifier = feishu_notifier_from_environment() if notify else None
+ 113          if not skip_sync:
+ 114              phase = &quot;SYNC&quot;
+ 115              run_daily_sync(settings, as_of=as_of)
+ 116          phase = &quot;INFERENCE&quot;
+ 117          result = run_live_inference(</pre></details><a href="https://github.com/magic-alt/qlib-platform/blob/57bf977d745e990367558a80a5f61fe5070643f9/src/qlib_platform/runtime/daily_signal_runner.py#L113">57bf977 ↗</a></div><div class="source" id="e27"><details><summary>E27　src/qlib_platform/runtime/health.py:68</summary><pre>  67
+  68  def ready_health(settings: Settings) -&gt; dict[str, Any]:
+  69      from qlib_platform.auth import local_auth_backend
+  70
+  71      auth = local_auth_backend(settings.paths.root).status()
+  72      registry, registry_detail = _registry_health(settings)</pre></details><a href="https://github.com/magic-alt/qlib-platform/blob/57bf977d745e990367558a80a5f61fe5070643f9/src/qlib_platform/runtime/health.py#L68">57bf977 ↗</a></div><div class="source" id="e28"><details><summary>E28　src/qlib_platform/feedback/realized_labels.py:124</summary><pre> 123      observed = pd.Timestamp(observed_through).normalize()
+ 124      positions = pd.Series(range(len(calendar)), index=calendar)
+ 125      signal_dates = pd.DatetimeIndex(frame.index.get_level_values(&quot;datetime&quot;)).normalize().unique()
+ 126      missing_dates = signal_dates.difference(calendar)
+ 127      if len(missing_dates):
+ 128          raise ValueError(f&quot;realized label dates are absent from trading calendar: {missing_dates.tolist()}&quot;)</pre></details><a href="https://github.com/magic-alt/qlib-platform/blob/57bf977d745e990367558a80a5f61fe5070643f9/src/qlib_platform/feedback/realized_labels.py#L124">57bf977 ↗</a></div><div class="source" id="e29"><details><summary>E29　src/qlib_platform/feedback/prediction_evaluation.py:94</summary><pre>  93          raise ValueError(&quot;topk and rolling_window must be positive; min_cross_section must be at least 2&quot;)
+  94      predictions, prediction_manifest = load_prediction_snapshot(prediction_snapshot)
+  95      realized, realized_manifest = load_realized_label_snapshot(realized_label_snapshot)
+  96      prediction_contract = prediction_manifest[&quot;contract&quot;]
+  97      realized_contract = realized_manifest[&quot;contract&quot;]
+  98      for key in (&quot;data_release_id&quot;, &quot;label_spec_id&quot;):</pre></details><a href="https://github.com/magic-alt/qlib-platform/blob/57bf977d745e990367558a80a5f61fe5070643f9/src/qlib_platform/feedback/prediction_evaluation.py#L94">57bf977 ↗</a></div><div class="source" id="e30"><details><summary>E30　src/qlib_platform/auth/federated.py:41</summary><pre>  40      Signature/JWK validation belongs to the deployment-specific OIDC/OAuth2 adapter. This
+  41      class deliberately accepts *verified claims* rather than raw JWT text so qlib-platform
+  42      never silently treats an unsigned token as trusted identity.
+  43      &quot;&quot;&quot;
+  44
+  45      issuer: str</pre></details><a href="https://github.com/magic-alt/qlib-platform/blob/57bf977d745e990367558a80a5f61fe5070643f9/src/qlib_platform/auth/federated.py#L41">57bf977 ↗</a></div><div class="source" id="e31"><details><summary>E31　src/qlib_platform/research/contracts/stability_program.py:710</summary><pre> 709      revision = git_revision(Path(__file__).resolve().parents[3])
+ 710      research_root = Path(__file__).resolve().parents[1]
+ 711      implementation_files = {
+ 712          &quot;contracts/stability_program.py&quot;: Path(__file__).resolve(),
+ 713          &quot;workflow/stability_program.py&quot;: research_root / &quot;workflow&quot; / &quot;stability_program.py&quot;,
+ 714          &quot;diagnostics/stability.py&quot;: research_root / &quot;diagnostics&quot; / &quot;stability.py&quot;,</pre></details><a href="https://github.com/magic-alt/qlib-platform/blob/57bf977d745e990367558a80a5f61fe5070643f9/src/qlib_platform/research/contracts/stability_program.py#L710">57bf977 ↗</a></div><div class="source" id="e32"><details><summary>E32　src/qlib_platform/research/diagnostics/stability.py:721</summary><pre> 720          raise ValueError(&quot;Phase 3 diagnosis source-code commit differs from the design lock&quot;)
+ 721      implementation_root = Path(__file__).resolve().parent
+ 722      for name, expected in _mapping(
+ 723          _mapping(lock[&quot;lineage&quot;], &quot;lineage&quot;).get(&quot;implementationSha256&quot;), &quot;implementation hashes&quot;
+ 724      ).items():
+ 725          target = implementation_root / str(name)</pre></details><a href="https://github.com/magic-alt/qlib-platform/blob/57bf977d745e990367558a80a5f61fe5070643f9/src/qlib_platform/research/diagnostics/stability.py#L721">57bf977 ↗</a></div><div class="source" id="e33"><details><summary>E33　src/qlib_platform/research/diagnostics/portability.py:750</summary><pre> 749          )
+ 750      implementation_root = Path(__file__).resolve().parents[1]
+ 751      for name, expected in _mapping(
+ 752          lineage.get(&quot;implementationSha256&quot;), &quot;Phase 3 implementation hashes&quot;
+ 753      ).items():
+ 754          relative = Path(str(name))</pre></details><a href="https://github.com/magic-alt/qlib-platform/blob/57bf977d745e990367558a80a5f61fe5070643f9/src/qlib_platform/research/diagnostics/portability.py#L750">57bf977 ↗</a></div><div class="source" id="e34"><details><summary>E34　tests/test_stability_program_contract.py:41</summary><pre>  40
+  41  def test_phase3_lock_binds_rejected_phase2_and_anchor_lineage(tmp_path: Path):
+  42      acceptance, evidence, data_acceptance = phase3_entry_fixture(tmp_path)
+  43      path = write_stability_contract_lock(
+  44          candidate_acceptance=acceptance,
+  45          candidate_evidence=evidence,</pre></details><a href="https://github.com/magic-alt/qlib-platform/blob/57bf977d745e990367558a80a5f61fe5070643f9/tests/test_stability_program_contract.py#L41">57bf977 ↗</a></div><div class="source" id="e35"><details><summary>E35　src/qlib_platform/research/workflow/train_select.py:141</summary><pre> 140      # holdout large enough to satisfy the configured observation threshold.
+ 141      train_end_idx = (test_start_idx * 3) // 4 - 1
+ 142      valid_end_idx = test_start_idx - 1
+ 143      return (
+ 144          (dates[0].strftime(&quot;%Y-%m-%d&quot;), dates[train_end_idx].strftime(&quot;%Y-%m-%d&quot;)),
+ 145          (dates[train_end_idx + 1].strftime(&quot;%Y-%m-%d&quot;), dates[valid_end_idx].strftime(&quot;%Y-%m-%d&quot;)),</pre></details><a href="https://github.com/magic-alt/qlib-platform/blob/57bf977d745e990367558a80a5f61fe5070643f9/src/qlib_platform/research/workflow/train_select.py#L141">57bf977 ↗</a></div><div class="source" id="e36"><details><summary>E36　src/qlib_platform/research/workflow/train_select.py:735</summary><pre> 734      with timings.measure(&quot;dataset_prepare_seconds&quot;):
+ 735          if train is None or valid is None or test is None:
+ 736              train, valid, test = _default_splits_from_data(settings)
+ 737          if not (
+ 738              pd.Timestamp(train[1]) &lt; pd.Timestamp(valid[0]) &lt;= pd.Timestamp(valid[1]) &lt; pd.Timestamp(test[0])
+ 739          ):</pre></details><a href="https://github.com/magic-alt/qlib-platform/blob/57bf977d745e990367558a80a5f61fe5070643f9/src/qlib_platform/research/workflow/train_select.py#L735">57bf977 ↗</a></div><div class="source" id="e37"><details><summary>E37　src/qlib_platform/research/workflow/timing.py:34</summary><pre>  33      def expression(self) -&gt; str:
+  34          return f&quot;Ref(${self.price_field}, -{self.lookahead_days})/Ref(${self.price_field}, -1) - 1&quot;
+  35
+  36      def qlib_config(self) -&gt; tuple[list[str], list[str]]:
+  37          return [self.expression], [&quot;LABEL0&quot;]
+  38  </pre></details><a href="https://github.com/magic-alt/qlib-platform/blob/57bf977d745e990367558a80a5f61fe5070643f9/src/qlib_platform/research/workflow/timing.py#L34">57bf977 ↗</a></div><div class="source" id="e38"><details><summary>E38　tests/test_train_select.py:101</summary><pre> 100
+ 101      assert train == (dates[0].strftime(&quot;%Y-%m-%d&quot;), dates[353].strftime(&quot;%Y-%m-%d&quot;))
+ 102      assert valid == (dates[354].strftime(&quot;%Y-%m-%d&quot;), dates[472].strftime(&quot;%Y-%m-%d&quot;))
+ 103      assert test == (dates[473].strftime(&quot;%Y-%m-%d&quot;), dates[-2].strftime(&quot;%Y-%m-%d&quot;))
+ 104      assert len(dates[(dates &gt;= test[0]) &amp; (dates &lt;= test[1])]) == 258
+ 105  </pre></details><a href="https://github.com/magic-alt/qlib-platform/blob/57bf977d745e990367558a80a5f61fe5070643f9/tests/test_train_select.py#L101">57bf977 ↗</a></div><div class="source" id="e39"><details><summary>E39　src/qlib_platform/research/workflow/walk_forward.py:731</summary><pre> 730      index = 0
+ 731      while test_start_pos + test_days &lt;= holdout_start_pos:
+ 732          test_start = dates[test_start_pos]
+ 733          test_end = dates[test_start_pos + test_days - 1]
+ 734          valid_end_pos = test_start_pos - embargo_days - 1
+ 735          valid_end = dates[valid_end_pos]</pre></details><a href="https://github.com/magic-alt/qlib-platform/blob/57bf977d745e990367558a80a5f61fe5070643f9/src/qlib_platform/research/workflow/walk_forward.py#L731">57bf977 ↗</a></div><div class="source" id="e40"><details><summary>E40　src/qlib_platform/research/workflow/walk_forward.py:793</summary><pre> 792          predictions = predictions[[&quot;score&quot;]]
+ 793      labels = pd.read_parquet(label_path)
+ 794      combined_report = pd.read_parquet(_artifact_path(portfolio_manifest, &quot;portfolio_report.parquet&quot;))
+ 795      lineage_complete = all(bool(manifest.get(&quot;lineage&quot;, {}).get(&quot;complete&quot;)) for manifest in manifests)
+ 796      dirty_research_override = not lineage_complete and all(
+ 797          bool(manifest.get(&quot;lineage&quot;, {}).get(&quot;complete&quot;))</pre></details><a href="https://github.com/magic-alt/qlib-platform/blob/57bf977d745e990367558a80a5f61fe5070643f9/src/qlib_platform/research/workflow/walk_forward.py#L793">57bf977 ↗</a></div><div class="source" id="e41"><details><summary>E41　src/qlib_platform/research/evaluation/walk_forward.py:71</summary><pre>  70              )
+  71          if previous_test_end is not None and test_sessions.min() &lt;= previous_test_end:
+  72              raise ValueError(f&quot;fold {key} test window overlaps or is out of order&quot;)
+  73          previous_test_end = test_sessions.max()
+  74          for date in test_sessions:
+  75              owner = test_owners.setdefault(date, key)</pre></details><a href="https://github.com/magic-alt/qlib-platform/blob/57bf977d745e990367558a80a5f61fe5070643f9/src/qlib_platform/research/evaluation/walk_forward.py#L71">57bf977 ↗</a></div><div class="source" id="e42"><details><summary>E42　tests/test_full_walk_forward_acceptance.py:48</summary><pre>  47          ),
+  48          Fold(
+  49              &quot;final_holdout&quot;,
+  50              (str(calendar[3].date()), str(calendar[7].date())),
+  51              (str(calendar[10].date()), str(calendar[12].date())),
+  52              (str(calendar[15].date()), str(calendar[17].date())),</pre></details><a href="https://github.com/magic-alt/qlib-platform/blob/57bf977d745e990367558a80a5f61fe5070643f9/tests/test_full_walk_forward_acceptance.py#L48">57bf977 ↗</a></div><div class="source" id="e43"><details><summary>E43　src/qlib_platform/research/workflow/walk_forward.py:462</summary><pre> 461      research = research if isinstance(research, dict) else {}
+ 462      payload = {
+ 463          &quot;runtimeFingerprint&quot;: runtime_fingerprint,
+ 464          &quot;fold&quot;: asdict(fold),
+ 465          &quot;modelResearch&quot;: {
+ 466              key: research.get(key)</pre></details><a href="https://github.com/magic-alt/qlib-platform/blob/57bf977d745e990367558a80a5f61fe5070643f9/src/qlib_platform/research/workflow/walk_forward.py#L462">57bf977 ↗</a></div><div class="source" id="e44"><details><summary>E44　src/qlib_platform/research/workflow/walk_forward.py:624</summary><pre> 623          return CheckpointValidation(None, &quot;CORRUPTED&quot;, f&quot;manifest:{type(exc).__name__}&quot;)
+ 624      dataset_manifest = settings.qlib_data_uri / &quot;dataset_manifest.json&quot;
+ 625      if dataset_manifest.is_file():
+ 626          current_dataset = json.loads(dataset_manifest.read_text(encoding=&quot;utf-8&quot;))
+ 627          current_fingerprint = str(
+ 628              current_dataset.get(&quot;sha256&quot;, current_dataset.get(&quot;dataset_id&quot;, &quot;unversioned&quot;))</pre></details><a href="https://github.com/magic-alt/qlib-platform/blob/57bf977d745e990367558a80a5f61fe5070643f9/src/qlib_platform/research/workflow/walk_forward.py#L624">57bf977 ↗</a></div><div class="source" id="e45"><details><summary>E45　src/qlib_platform/research/workflow/walk_forward.py:1010</summary><pre>1009          )
+1010          checkpoint = run_root / f&quot;{fold.key}_{checkpoint_fingerprint}.json&quot;
+1011          checkpoint_validation = _inspect_checkpoint(settings, checkpoint, checkpoint_fingerprint)
+1012          fold_manifest_path = checkpoint_validation.manifest_path
+1013          reused = fold_manifest_path is not None
+1014          if fold_manifest_path is None:</pre></details><a href="https://github.com/magic-alt/qlib-platform/blob/57bf977d745e990367558a80a5f61fe5070643f9/src/qlib_platform/research/workflow/walk_forward.py#L1010">57bf977 ↗</a></div><div class="source" id="e46"><details><summary>E46　tests/test_walk_forward.py:173</summary><pre> 172
+ 173  def test_checkpoint_fingerprint_changes_with_profile_or_fold(tmp_path):
+ 174      settings = Settings(
+ 175          config_path=tmp_path / &quot;pipeline.yaml&quot;,
+ 176          data={&quot;research&quot;: {&quot;random_seed&quot;: 42}, &quot;universe&quot;: {&quot;instruments&quot;: &quot;all&quot;}},
+ 177          paths=Paths.from_root(tmp_path / &quot;data&quot;),</pre></details><a href="https://github.com/magic-alt/qlib-platform/blob/57bf977d745e990367558a80a5f61fe5070643f9/tests/test_walk_forward.py#L173">57bf977 ↗</a></div><div class="source" id="e47"><details><summary>E47　src/qlib_platform/artifacts/institutional_artifacts.py:110</summary><pre> 109          try:
+ 110              weight = float(target.get(&quot;targetWeight&quot;, target.get(&quot;target_weight&quot;, 0.0)))
+ 111          except (TypeError, ValueError) as exc:
+ 112              raise ValueError(f&quot;Invalid target weight: {instrument}&quot;) from exc
+ 113          if not math.isfinite(weight) or weight &lt; 0 or weight &gt; 1:
+ 114              raise ValueError(f&quot;Invalid target weight: {instrument}&quot;)</pre></details><a href="https://github.com/magic-alt/qlib-platform/blob/57bf977d745e990367558a80a5f61fe5070643f9/src/qlib_platform/artifacts/institutional_artifacts.py#L110">57bf977 ↗</a></div><div class="source" id="e48"><details><summary>E48　src/qlib_platform/artifacts/research_bundle_export.py:142</summary><pre> 141      trade_date = str(latest.get(&quot;tradeDate&quot;) or &quot;&quot;)
+ 142      targets = [dict(item) for item in raw_targets if isinstance(item, Mapping)]
+ 143      signals = [{&quot;instrument&quot;: item.get(&quot;instrument&quot;), &quot;score&quot;: item.get(&quot;score&quot;)} for item in targets]
+ 144      canonical = _mapping(manifest.get(&quot;canonicalConfig&quot;))
+ 145      policy = {
+ 146          &quot;strategy&quot;: dict(_mapping(canonical.get(&quot;strategy&quot;))),</pre></details><a href="https://github.com/magic-alt/qlib-platform/blob/57bf977d745e990367558a80a5f61fe5070643f9/src/qlib_platform/artifacts/research_bundle_export.py#L142">57bf977 ↗</a></div><div class="source" id="e49"><details><summary>E49　tests/test_institutional_artifacts.py:160</summary><pre> 159  @pytest.mark.parametrize(&quot;invalid&quot;, [float(&quot;nan&quot;), float(&quot;inf&quot;), float(&quot;-inf&quot;)])
+ 160  def test_nonfinite_target_weight_fails_before_bundle_creation(tmp_path: Path, invalid: float):
+ 161      output = tmp_path / &quot;bundle&quot;
+ 162
+ 163      with pytest.raises(ValueError, match=&quot;Invalid target weight&quot;):
+ 164          _export(</pre></details><a href="https://github.com/magic-alt/qlib-platform/blob/57bf977d745e990367558a80a5f61fe5070643f9/tests/test_institutional_artifacts.py#L160">57bf977 ↗</a></div><div class="source" id="e50"><details><summary>E50　src/qlib_platform/artifacts/institutional_artifacts.py:279</summary><pre> 278      path = root / &quot;qlib_research_bundle.v2.json&quot;
+ 279      path.write_bytes(json.dumps(manifest, ensure_ascii=False, sort_keys=True, indent=2).encode(&quot;utf-8&quot;))
+ 280      path.with_name(&quot;qlib_research_bundle.v2.uploads.json&quot;).write_bytes(
+ 281          json.dumps({&quot;schemaVersion&quot;: SCHEMA_VERSION, &quot;uploads&quot;: uploads}, sort_keys=True, indent=2).encode(
+ 282              &quot;utf-8&quot;
+ 283          )</pre></details><a href="https://github.com/magic-alt/qlib-platform/blob/57bf977d745e990367558a80a5f61fe5070643f9/src/qlib_platform/artifacts/institutional_artifacts.py#L279">57bf977 ↗</a></div><div class="source" id="e51"><details><summary>E51　src/qlib_platform/platform_adapter/outbox.py:57</summary><pre>  56          self.initialize()
+  57          digest = sha256_file(path)
+  58          spooled_path, _ = self.spool.store(path, digest=digest)
+  59          item_id = uuid.uuid4().hex
+  60          with sqlite3.connect(self.database) as connection:
+  61              connection.execute(</pre></details><a href="https://github.com/magic-alt/qlib-platform/blob/57bf977d745e990367558a80a5f61fe5070643f9/src/qlib_platform/platform_adapter/outbox.py#L57">57bf977 ↗</a></div><div class="source" id="e52"><details><summary>E52　src/qlib_platform/platform_adapter/client.py:26</summary><pre>  25      def send(self, item: OutboxItem) -&gt; None:
+  26          payload = json.loads(item.artifact_path.read_text(encoding=&quot;utf-8&quot;))
+  27          body = json.dumps(payload, ensure_ascii=False, separators=(&quot;,&quot;, &quot;:&quot;)).encode(&quot;utf-8&quot;)
+  28          request = Request(
+  29              self.endpoint,
+  30              data=body,</pre></details><a href="https://github.com/magic-alt/qlib-platform/blob/57bf977d745e990367558a80a5f61fe5070643f9/src/qlib_platform/platform_adapter/client.py#L26">57bf977 ↗</a></div><div class="source" id="e53"><details><summary>E53　tests/test_platform_outbox.py:41</summary><pre>  40      artifact = tmp_path / &quot;artifact.json&quot;
+  41      artifact.write_text(&#x27;{&quot;schemaVersion&quot;:&quot;2.0&quot;}&#x27;, encoding=&quot;utf-8&quot;)
+  42      item = ArtifactOutbox(tmp_path / &quot;outbox.sqlite&quot;).enqueue(artifact, &quot;ds_&quot; + &quot;c&quot; * 64)
+  43      captured = {}
+  44
+  45      class Response:</pre></details><a href="https://github.com/magic-alt/qlib-platform/blob/57bf977d745e990367558a80a5f61fe5070643f9/tests/test_platform_outbox.py#L41">57bf977 ↗</a></div><div class="source" id="e54"><details><summary>E54　src/qlib_platform/runtime/live_inference.py:176</summary><pre> 175      topk_sha256 = payload_sha256(topk_core)
+ 176      identity = f&quot;{deployment_id}|{dataset_sha256}|{as_of}|{signal_sha256}&quot;.encode()
+ 177      signal_id = hashlib.sha256(identity).hexdigest()[:32]
+ 178      reference_score = _previous_live_score(
+ 179          settings,
+ 180          registry.state,</pre></details><a href="https://github.com/magic-alt/qlib-platform/blob/57bf977d745e990367558a80a5f61fe5070643f9/src/qlib_platform/runtime/live_inference.py#L176">57bf977 ↗</a></div><div class="source" id="e55"><details><summary>E55　src/qlib_platform/runtime/live_inference.py:215</summary><pre> 214      attestation_path = signal_root / &quot;attestation.json&quot;
+ 215      _atomic_json(attestation_path, attestation)
+ 216      attestation_sha = sha256_path(attestation_path)
+ 217      manifest_uri = ArtifactResolver.signal_uri(signal_id, &quot;attestation.json&quot;)
+ 218      governed = stamp_live_artifact(
+ 219          core,</pre></details><a href="https://github.com/magic-alt/qlib-platform/blob/57bf977d745e990367558a80a5f61fe5070643f9/src/qlib_platform/runtime/live_inference.py#L215">57bf977 ↗</a></div><div class="source" id="e56"><details><summary>E56　src/qlib_platform/runtime/signal_health.py:107</summary><pre> 106      created = pd.Timestamp(bundle_manifest.get(&quot;createdAtUtc&quot;))
+ 107      now = pd.Timestamp(now_utc or datetime.now(timezone.utc))
+ 108      if created.tzinfo is None:
+ 109          created = created.tz_localize(&quot;UTC&quot;)
+ 110      max_age = int(settings.data.get(&quot;production&quot;, {}).get(&quot;max_model_age_days&quot;, 45))
+ 111      age_days = (now - created).total_seconds() / 86400.0</pre></details><a href="https://github.com/magic-alt/qlib-platform/blob/57bf977d745e990367558a80a5f61fe5070643f9/src/qlib_platform/runtime/signal_health.py#L107">57bf977 ↗</a></div><div class="source" id="e57"><details><summary>E57　src/qlib_platform/ops/ops_state.py:443</summary><pre> 442              same = connection.execute(
+ 443                  &quot;SELECT signal_id FROM signals WHERE signal_date = ? AND signal_sha256 = ?&quot;,
+ 444                  (record[&quot;signal_date&quot;], record[&quot;signal_sha256&quot;]),
+ 445              ).fetchone()
+ 446              if same is not None:
+ 447                  if str(same[&quot;signal_id&quot;]) != record[&quot;signal_id&quot;]:</pre></details><a href="https://github.com/magic-alt/qlib-platform/blob/57bf977d745e990367558a80a5f61fe5070643f9/src/qlib_platform/ops/ops_state.py#L443">57bf977 ↗</a></div><div class="source" id="e58"><details><summary>E58　tests/test_production_ops.py:70</summary><pre>  69      }
+  70      assert state.register_signal(record)
+  71      assert not state.register_signal(record)
+  72      changed = {**record, &quot;signal_id&quot;: &quot;signal-b&quot;, &quot;signal_sha256&quot;: &quot;score-b&quot;}
+  73      with pytest.raises(ValueError, match=&quot;different PASS signal&quot;):
+  74          state.register_signal(changed)</pre></details><a href="https://github.com/magic-alt/qlib-platform/blob/57bf977d745e990367558a80a5f61fe5070643f9/tests/test_production_ops.py#L70">57bf977 ↗</a></div><div class="source" id="e59"><details><summary>E59　deploy/systemd/qlib-platform-daily-sync.service.in:9</summary><pre>   8  WorkingDirectory=@REPO_ROOT@
+   9  ExecStart=@PYTHON_EXE@ -m qlib_platform.runtime.production_daily_run --config @CONFIG_PATH@
+  10
+  11  [Install]
+  12  WantedBy=default.target</pre></details><a href="https://github.com/magic-alt/qlib-platform/blob/57bf977d745e990367558a80a5f61fe5070643f9/deploy/systemd/qlib-platform-daily-sync.service.in#L9">57bf977 ↗</a></div><div class="source" id="e60"><details><summary>E60　deploy/launchd/com.qlib-platform.daily-sync.plist.in:11</summary><pre>  10      &lt;string&gt;-m&lt;/string&gt;
+  11      &lt;string&gt;qlib_platform.runtime.production_daily_run&lt;/string&gt;
+  12      &lt;string&gt;--config&lt;/string&gt;
+  13      &lt;string&gt;@CONFIG_PATH@&lt;/string&gt;
+  14    &lt;/array&gt;
+  15    &lt;key&gt;WorkingDirectory&lt;/key&gt;</pre></details><a href="https://github.com/magic-alt/qlib-platform/blob/57bf977d745e990367558a80a5f61fe5070643f9/deploy/launchd/com.qlib-platform.daily-sync.plist.in#L11">57bf977 ↗</a></div><div class="source" id="e61"><details><summary>E61　src/qlib_platform/runtime/production_daily_run_entrypoint.py:32</summary><pre>  31              if failed.is_file():
+  32                  record_daily_run(self.settings, failed, argv=sys.argv[1:])
+  33              raise
+  34          record_daily_run(self.settings, path, argv=sys.argv[1:])
+  35          return path
+  36  </pre></details><a href="https://github.com/magic-alt/qlib-platform/blob/57bf977d745e990367558a80a5f61fe5070643f9/src/qlib_platform/runtime/production_daily_run_entrypoint.py#L32">57bf977 ↗</a></div><div class="source" id="e62"><details><summary>E62　tests/test_run_manifest_coverage.py:695</summary><pre> 694
+ 695  def test_daily_entrypoint_records_success_failure_and_restores_runner(
+ 696      tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+ 697  ) -&gt; None:
+ 698      settings = _settings(tmp_path)
+ 699      runner = object.__new__(daily_entrypoint.ManifestDailyResearchRun)</pre></details><a href="https://github.com/magic-alt/qlib-platform/blob/57bf977d745e990367558a80a5f61fe5070643f9/tests/test_run_manifest_coverage.py#L695">57bf977 ↗</a></div><div class="source" id="e63"><details><summary>E63　src/qlib_platform/data/planned_daily_sync.py:592</summary><pre> 591          path.parent.mkdir(parents=True, exist_ok=True)
+ 592          history = self.extractor.client.call(
+ 593              &quot;adj_factor&quot;,
+ 594              fields=&quot;ts_code,trade_date,adj_factor&quot;,
+ 595              required=True,
+ 596              ts_code=symbol,</pre></details><a href="https://github.com/magic-alt/qlib-platform/blob/57bf977d745e990367558a80a5f61fe5070643f9/src/qlib_platform/data/planned_daily_sync.py#L592">57bf977 ↗</a></div><div class="source" id="e64"><details><summary>E64　src/qlib_platform/data/planned_daily_sync.py:627</summary><pre> 626                  raise ValueError(f&quot;stored adj_factor partition is missing ts_code: {trade_date}&quot;)
+ 627              retained = (
+ 628                  current.loc[~current[&quot;ts_code&quot;].astype(str).str.upper().isin(symbols)].copy()
+ 629                  if not current.empty
+ 630                  else current
+ 631              )</pre></details><a href="https://github.com/magic-alt/qlib-platform/blob/57bf977d745e990367558a80a5f61fe5070643f9/src/qlib_platform/data/planned_daily_sync.py#L627">57bf977 ↗</a></div><div class="source" id="e65"><details><summary>E65　src/qlib_platform/data/planned_daily_sync.py:600</summary><pre> 599          pages: list[pd.DataFrame] = []
+ 600          offset = 0
+ 601          provider_calls = 0
+ 602          for _ in range(max_pages):
+ 603              page = self.extractor.client.call(
+ 604                  &quot;adj_factor&quot;,</pre></details><a href="https://github.com/magic-alt/qlib-platform/blob/acdeb89c7183ae3ef914363b3d4065d5ad33e727/src/qlib_platform/data/planned_daily_sync.py#L600">acdeb89 ↗</a></div><div class="source" id="e66"><details><summary>E66　tests/test_planned_daily_sync.py:197</summary><pre> 196
+ 197  def test_factor_history_fetch_paginates_until_terminal_page(tmp_path: Path):
+ 198      settings = _settings(tmp_path)
+ 199      dates = pd.bdate_range(&quot;2020-01-02&quot;, periods=1001).strftime(&quot;%Y%m%d&quot;)
+ 200      history = pd.DataFrame(
+ 201          {</pre></details><a href="https://github.com/magic-alt/qlib-platform/blob/acdeb89c7183ae3ef914363b3d4065d5ad33e727/tests/test_planned_daily_sync.py#L197">acdeb89 ↗</a></div><div class="source" id="e67"><details><summary>E67　src/qlib_platform/data/daily_sync.py:522</summary><pre> 521                  self.settings,
+ 522                  start=str(self.settings.data[&quot;start_date&quot;]),
+ 523                  end=(
+ 524                      max(changed_dates)
+ 525                      if changed_dates
+ 526                      else str(sync_context.get(&quot;eligible_date&quot;) or self.settings.data[&quot;end_date&quot;])</pre></details><a href="https://github.com/magic-alt/qlib-platform/blob/57bf977d745e990367558a80a5f61fe5070643f9/src/qlib_platform/data/daily_sync.py#L522">57bf977 ↗</a></div><div class="source" id="e68"><details><summary>E68　src/qlib_platform/data/normalize.py:519</summary><pre> 518      target_sql = str(raw_by_symbol).replace(&quot;\\&quot;, &quot;/&quot;).replace(&quot;&#x27;&quot;, &quot;&#x27;&#x27;&quot;)
+ 519      start = pd.Timestamp(settings.data[&quot;start_date&quot;]).strftime(&quot;%Y-%m-%d&quot;)
+ 520      con.execute(
+ 521          f&quot;COPY (SELECT * FROM read_parquet(&#x27;{source_sql}&#x27;, union_by_name=true) &quot;
+ 522          f&quot;WHERE TRY_STRPTIME(CAST(trade_date AS VARCHAR), &#x27;%Y%m%d&#x27;) &gt;= DATE &#x27;{start}&#x27;) &quot;
+ 523          f&quot;TO &#x27;{target_sql}&#x27; (FORMAT PARQUET, PARTITION_BY (symbol))&quot;</pre></details><a href="https://github.com/magic-alt/qlib-platform/blob/57bf977d745e990367558a80a5f61fe5070643f9/src/qlib_platform/data/normalize.py#L519">57bf977 ↗</a></div><div class="source" id="e69"><details><summary>E69　src/qlib_platform/datasets/qlib_export.py:299</summary><pre> 298      last = datetime.strptime(calendar[-1], &quot;%Y-%m-%d&quot;).date()
+ 299      available = set(calendar)
+ 300      missing: list[str] = []
+ 301      for raw in changed:
+ 302          parsed = datetime.strptime(str(raw).replace(&quot;-&quot;, &quot;&quot;), &quot;%Y%m%d&quot;).date()
+ 303          normalized = parsed.isoformat()</pre></details><a href="https://github.com/magic-alt/qlib-platform/blob/57bf977d745e990367558a80a5f61fe5070643f9/src/qlib_platform/datasets/qlib_export.py#L299">57bf977 ↗</a></div><div class="source" id="e70"><details><summary>E70　src/qlib_platform/datasets/data_release.py:503</summary><pre> 502              dates = pd.to_datetime(frame[&quot;date&quot;], errors=&quot;raise&quot;).dt.normalize()
+ 503              selected = frame.loc[dates.between(coverage_start, coverage_end)]
+ 504              if selected.empty:
+ 505                  continue
+ 506              symbols = selected[&quot;symbol&quot;].dropna().astype(str).str.strip().str.upper().unique()
+ 507              if len(symbols) != 1 or re.fullmatch(r&quot;(?:SH|SZ|BJ)\d{6}&quot;, symbols[0]) is None:</pre></details><a href="https://github.com/magic-alt/qlib-platform/blob/57bf977d745e990367558a80a5f61fe5070643f9/src/qlib_platform/datasets/data_release.py#L503">57bf977 ↗</a></div><div class="source" id="e71"><details><summary>E71　src/qlib_platform/platform_adapter/outbox.py:98</summary><pre>  97
+  98      def drain(self, sender: Callable[[OutboxItem], None]) -&gt; int:
+  99          acknowledged = 0
+ 100          for item in self.pending():
+ 101              path = item.artifact_path
+ 102              if not path.is_file() or sha256_file(path) != item.artifact_sha256:</pre></details><a href="https://github.com/magic-alt/qlib-platform/blob/57bf977d745e990367558a80a5f61fe5070643f9/src/qlib_platform/platform_adapter/outbox.py#L98">57bf977 ↗</a></div><div class="source" id="e72"><details><summary>E72　src/qlib_platform/platform_adapter/outbox.py:122</summary><pre> 121              connection.execute(
+ 122                  &quot;UPDATE artifact_outbox SET status=&#x27;PENDING&#x27;,attempts=attempts+1,last_error=? WHERE item_id=?&quot;,
+ 123                  (error[:200], item_id),
+ 124              )
+ 125
+ 126      @staticmethod</pre></details><a href="https://github.com/magic-alt/qlib-platform/blob/57bf977d745e990367558a80a5f61fe5070643f9/src/qlib_platform/platform_adapter/outbox.py#L122">57bf977 ↗</a></div><div class="source" id="e73"><details><summary>E73　tests/test_platform_outbox.py:8</summary><pre>   7
+   8  def test_outbox_survives_platform_failure_and_acks_after_recovery(tmp_path: Path):
+   9      artifact = tmp_path / &quot;artifact.json&quot;
+  10      artifact.write_text(&quot;{}&quot;, encoding=&quot;utf-8&quot;)
+  11      release_id = &quot;ds_&quot; + &quot;a&quot; * 64
+  12      outbox = ArtifactOutbox(tmp_path / &quot;state&quot; / &quot;outbox.sqlite&quot;)</pre></details><a href="https://github.com/magic-alt/qlib-platform/blob/57bf977d745e990367558a80a5f61fe5070643f9/tests/test_platform_outbox.py#L8">57bf977 ↗</a></div><div class="source" id="e74"><details><summary>E74　src/qlib_platform/feedback/realized_labels.py:144</summary><pre> 143          frame.to_parquet(temporary)
+ 144          os.replace(temporary, target)
+ 145      finally:
+ 146          if temporary.exists():
+ 147              temporary.unlink()
+ 148      dates = pd.DatetimeIndex(frame.index.get_level_values(&quot;datetime&quot;)).normalize()</pre></details><a href="https://github.com/magic-alt/qlib-platform/blob/57bf977d745e990367558a80a5f61fe5070643f9/src/qlib_platform/feedback/realized_labels.py#L144">57bf977 ↗</a></div><div class="source" id="e75"><details><summary>E75　src/qlib_platform/feedback/prediction_evaluation.py:122</summary><pre> 121          daily.to_parquet(temporary)
+ 122          os.replace(temporary, target)
+ 123      finally:
+ 124          if temporary.exists():
+ 125              temporary.unlink()
+ 126      manifest: dict[str, Any] = {</pre></details><a href="https://github.com/magic-alt/qlib-platform/blob/57bf977d745e990367558a80a5f61fe5070643f9/src/qlib_platform/feedback/prediction_evaluation.py#L122">57bf977 ↗</a></div><div class="source" id="e76"><details><summary>E76　src/qlib_platform/feedback/prediction_evaluation.py:156</summary><pre> 155          )
+ 156          os.replace(temporary_manifest, sidecar)
+ 157      finally:
+ 158          if temporary_manifest.exists():
+ 159              temporary_manifest.unlink()
+ 160      return manifest</pre></details><a href="https://github.com/magic-alt/qlib-platform/blob/57bf977d745e990367558a80a5f61fe5070643f9/src/qlib_platform/feedback/prediction_evaluation.py#L156">57bf977 ↗</a></div><div class="source" id="e77"><details><summary>E77　tests/test_production_feedback.py:89</summary><pre>  88
+  89  def test_prediction_evaluation_binds_inputs_and_computes_monitoring_metrics(tmp_path):
+  90      index = _index()
+  91      prediction_path = tmp_path / &quot;predictions.parquet&quot;
+  92      realized_path = tmp_path / &quot;realized.parquet&quot;
+  93      write_prediction_snapshot(</pre></details><a href="https://github.com/magic-alt/qlib-platform/blob/57bf977d745e990367558a80a5f61fe5070643f9/tests/test_production_feedback.py#L89">57bf977 ↗</a></div><div class="source" id="e78"><details><summary>E78　src/qlib_platform/artifacts/artifact_contract_v3.py:266</summary><pre> 265                  raise ValueError(&quot;cashWeightDelta must be between -1 and 1&quot;)
+ 266      elif instruction_type is TargetInstructionType.CASH_ONLY:
+ 267          if targets:
+ 268              raise ValueError(&quot;CASH_ONLY must not contain target rows&quot;)
+ 269          semantics = TargetSemantics.FULL_SNAPSHOT
+ 270          omitted = OmittedInstrumentPolicy.ZERO_TARGET</pre></details><a href="https://github.com/magic-alt/qlib-platform/blob/57bf977d745e990367558a80a5f61fe5070643f9/src/qlib_platform/artifacts/artifact_contract_v3.py#L266">57bf977 ↗</a></div><div class="source" id="e79"><details><summary>E79　tests/test_artifact_contract_v3.py:195</summary><pre> 194
+ 195  def test_invalid_state_combinations_cannot_reuse_empty_targets_as_a_control_signal() -&gt; None:
+ 196      empty_targets = _instruction(&quot;fullSnapshot&quot;)
+ 197      empty_targets[&quot;targets&quot;] = []
+ 198      with pytest.raises(ValueError, match=&quot;TARGETS requires&quot;):
+ 199          canonicalize_target_instruction_v3(empty_targets)</pre></details><a href="https://github.com/magic-alt/qlib-platform/blob/57bf977d745e990367558a80a5f61fe5070643f9/tests/test_artifact_contract_v3.py#L195">57bf977 ↗</a></div><div class="source" id="e80"><details><summary>E80　src/qlib_platform/research/diagnostics/stability.py:68</summary><pre>  67          return set(), set()
+  68      top = eligible[&quot;score&quot;].nlargest(topk, keep=&quot;first&quot;).index.astype(str)
+  69      bottom = eligible[&quot;score&quot;].nsmallest(topk, keep=&quot;first&quot;).index.astype(str)
+  70      return set(top), set(bottom)
+  71
+  72  </pre></details><a href="https://github.com/magic-alt/qlib-platform/blob/57bf977d745e990367558a80a5f61fe5070643f9/src/qlib_platform/research/diagnostics/stability.py#L68">57bf977 ↗</a></div><div class="source" id="e81"><details><summary>E81　tests/test_stability_diagnostics.py:44</summary><pre>  43
+  44  def test_daily_and_rolling_failure_map_support_named_phase3_anchors():
+  45      daily = derive_daily_stability_metrics(
+  46          _predictions(),
+  47          topk=2,
+  48          minimum_cross_section=6,</pre></details><a href="https://github.com/magic-alt/qlib-platform/blob/57bf977d745e990367558a80a5f61fe5070643f9/tests/test_stability_diagnostics.py#L44">57bf977 ↗</a></div><div class="source" id="e82"><details><summary>E82　src/qlib_platform/__main__.py:1</summary><pre>   1  from qlib_platform.cli import main
+   2
+   3
+   4  if __name__ == &quot;__main__&quot;:
+   5      main()</pre></details><a href="https://github.com/magic-alt/qlib-platform/blob/57bf977d745e990367558a80a5f61fe5070643f9/src/qlib_platform/__main__.py#L1">57bf977 ↗</a></div><div class="source" id="e83"><details><summary>E83　src/qlib_platform/cli/entrypoint.py:33</summary><pre>  32      argv = sys.argv[1:]
+  33      if &quot;run&quot; in argv:
+  34          from qlib_platform.research.interfaces.run_cli import main as run_main
+  35
+  36          code = run_main(argv)
+  37          if code:</pre></details><a href="https://github.com/magic-alt/qlib-platform/blob/57bf977d745e990367558a80a5f61fe5070643f9/src/qlib_platform/cli/entrypoint.py#L33">57bf977 ↗</a></div><div class="source" id="e84"><details><summary>E84　pyproject.toml:64</summary><pre>  63  [project.scripts]
+  64  qlib-platform = &quot;qlib_platform.cli.entrypoint:main&quot;
+  65  tq = &quot;qlib_platform.cli.entrypoint:main&quot;
+  66  tq-qlib = &quot;qlib_platform.qlib_compat.cli:main&quot;
+  67  tq-research = &quot;qlib_platform.research.workflow.governed_entrypoint:main&quot;
+  68  tq-official-parity = &quot;qlib_platform.research.workflow.official_parity_entrypoint:main&quot;</pre></details><a href="https://github.com/magic-alt/qlib-platform/blob/57bf977d745e990367558a80a5f61fe5070643f9/pyproject.toml#L64">57bf977 ↗</a></div><div class="source" id="e85"><details><summary>E85　tests/test_run_manifest_coverage.py:738</summary><pre> 737
+ 738  def test_cli_entrypoint_dispatches_run_status(monkeypatch: pytest.MonkeyPatch) -&gt; None:
+ 739      monkeypatch.setattr(sys, &quot;argv&quot;, [&quot;qlib-platform&quot;, &quot;run&quot;, &quot;inspect&quot;, &quot;run-fixture&quot;])
+ 740      monkeypatch.setattr(run_cli, &quot;main&quot;, lambda argv=None: 0)
+ 741      cli_entrypoint.main()
+ 742  </pre></details><a href="https://github.com/magic-alt/qlib-platform/blob/57bf977d745e990367558a80a5f61fe5070643f9/tests/test_run_manifest_coverage.py#L738">57bf977 ↗</a></div><div class="source" id="e86"><details><summary>E86　src/qlib_platform/releases/file_store.py:132</summary><pre> 131              archived_root.mkdir(parents=True, exist_ok=True)
+ 132              if target.exists():
+ 133                  # A content-addressed ID already proves the immutable identity. The
+ 134                  # manifest hash may differ only by non-identity metadata such as
+ 135                  # publishedAt after a replay, so an existing verified archive wins.
+ 136                  verify_data_release(self.root, target / &quot;manifest.json&quot;, mode=&quot;manifest&quot;)</pre></details><a href="https://github.com/magic-alt/qlib-platform/blob/57bf977d745e990367558a80a5f61fe5070643f9/src/qlib_platform/releases/file_store.py#L132">57bf977 ↗</a></div><div class="source" id="e87"><details><summary>E87　src/qlib_platform/datasets/data_release.py:323</summary><pre> 322                  raise ValueError(&quot;verification receipt file inventory mismatch&quot;)
+ 323      selected: list[Mapping[str, object]] = []
+ 324      if normalized_mode == &quot;sampled&quot;:
+ 325          selected = deterministic_sample(
+ 326              declared_files,
+ 327              identity=release_id,</pre></details><a href="https://github.com/magic-alt/qlib-platform/blob/57bf977d745e990367558a80a5f61fe5070643f9/src/qlib_platform/datasets/data_release.py#L323">57bf977 ↗</a></div><div class="source" id="e88"><details><summary>E88　tests/test_release_archive.py:38</summary><pre>  37
+  38  def test_standalone_archive_updates_registry_manifest_path(tmp_path: Path) -&gt; None:
+  39      settings = _settings(tmp_path)
+  40      older, _ = import_qlib_dataset(
+  41          settings,
+  42          _provider(tmp_path / &quot;provider-old&quot;, [&quot;2026-09-01&quot;], b&quot;old&quot;),</pre></details><a href="https://github.com/magic-alt/qlib-platform/blob/57bf977d745e990367558a80a5f61fe5070643f9/tests/test_release_archive.py#L38">57bf977 ↗</a></div><div class="source" id="e89"><details><summary>E89　src/qlib_platform/data/planned_daily_sync.py:590</summary><pre> 589      ) -&gt; tuple[pd.DataFrame, int]:
+ 590          path = self._factor_history_path(str(plan[&quot;plan_id&quot;]), symbol)
+ 591          if path.is_file():
+ 592              return _normalize_factor_history(pd.read_parquet(path)), 0
+ 593          path.parent.mkdir(parents=True, exist_ok=True)
+ 594          source = self.settings.data.get(&quot;data_source&quot;, {})</pre></details><a href="https://github.com/magic-alt/qlib-platform/blob/acdeb89c7183ae3ef914363b3d4065d5ad33e727/src/qlib_platform/data/planned_daily_sync.py#L590">acdeb89 ↗</a></div><div class="source" id="e90"><details><summary>E90　src/qlib_platform/data/quality.py:99</summary><pre>  98              other = frames.get(name, pd.DataFrame())
+  99              other_codes = set(other[&quot;ts_code&quot;].astype(str)) if &quot;ts_code&quot; in other else set()
+ 100              eligible_codes = daily_codes
+ 101              excluded_pre_bse = 0
+ 102              if name == &quot;daily_basic&quot; and trade_date &lt; _BSE_LAUNCH_DATE:
+ 103                  eligible_codes = {code for code in daily_codes if not code.upper().endswith(&quot;.BJ&quot;)}</pre></details><a href="https://github.com/magic-alt/qlib-platform/blob/acdeb89c7183ae3ef914363b3d4065d5ad33e727/src/qlib_platform/data/quality.py#L99">acdeb89 ↗</a></div><div class="source" id="e91"><details><summary>E91　src/qlib_platform/data/store.py:91</summary><pre>  90
+  91      def repair_manifest(
+  92          self,
+  93          dataset: str,
+  94          trade_date: str,
+  95          *,</pre></details><a href="https://github.com/magic-alt/qlib-platform/blob/acdeb89c7183ae3ef914363b3d4065d5ad33e727/src/qlib_platform/data/store.py#L91">acdeb89 ↗</a></div><div class="source" id="e92"><details><summary>E92　src/qlib_platform/data/normalize.py:444</summary><pre> 443
+ 444  def _full_curated_source_sql(glob: str, start_date: str) -&gt; str:
+ 445      source = glob.replace(&quot;&#x27;&quot;, &quot;&#x27;&#x27;&quot;)
+ 446      start = _normalize_trade_date(start_date)
+ 447      return (
+ 448          f&quot;SELECT * FROM read_parquet(&#x27;{source}&#x27;, union_by_name=true) &quot;</pre></details><a href="https://github.com/magic-alt/qlib-platform/blob/acdeb89c7183ae3ef914363b3d4065d5ad33e727/src/qlib_platform/data/normalize.py#L444">acdeb89 ↗</a></div><div class="source" id="e93"><details><summary>E93　src/qlib_platform/datasets/dataset_registry.py:159</summary><pre> 158          data_path_raw = manifest.get(&quot;data_path&quot;) or manifest.get(&quot;dataset_dir&quot;) or path.parent
+ 159          data_path = Path(str(data_path_raw)).expanduser().resolve()
+ 160          if not data_path.exists() and path.parent.is_dir():
+ 161              data_path = path.parent
+ 162          coverage = manifest.get(&quot;coverage&quot;, {})
+ 163          coverage = coverage if isinstance(coverage, Mapping) else {}</pre></details><a href="https://github.com/magic-alt/qlib-platform/blob/acdeb89c7183ae3ef914363b3d4065d5ad33e727/src/qlib_platform/datasets/dataset_registry.py#L159">acdeb89 ↗</a></div><div class="source" id="e94"><details><summary>E94　src/qlib_platform/data/industry.py:23</summary><pre>  22      frame = frame.loc[frame[&quot;ts_code&quot;].str.fullmatch(r&quot;\d{6}\.(?:SH|SZ|BJ)&quot;, na=False)].copy()
+  23      frame[&quot;effective_from&quot;] = pd.to_datetime(frame[&quot;in_date&quot;], errors=&quot;raise&quot;).dt.normalize()
+  24      terminal = pd.Timestamp(coverage_end).normalize()
+  25      frame[&quot;effective_to&quot;] = pd.to_datetime(frame[&quot;out_date&quot;], errors=&quot;coerce&quot;).dt.normalize()
+  26      frame[&quot;effective_to&quot;] = frame[&quot;effective_to&quot;].fillna(terminal).clip(upper=terminal)
+  27      frame[&quot;instrument&quot;] = frame[&quot;ts_code&quot;].astype(str).map(ts_to_qlib)</pre></details><a href="https://github.com/magic-alt/qlib-platform/blob/acdeb89c7183ae3ef914363b3d4065d5ad33e727/src/qlib_platform/data/industry.py#L23">acdeb89 ↗</a></div><div class="source" id="e95"><details><summary>E95　src/qlib_platform/data/industry.py:32</summary><pre>  31      terminal = pd.Timestamp(coverage_end).normalize()
+  32      frame = frame.loc[frame[&quot;effective_from&quot;] &lt;= terminal].copy()
+  33      frame[&quot;effective_to&quot;] = pd.to_datetime(frame[&quot;out_date&quot;], errors=&quot;coerce&quot;).dt.normalize()
+  34      frame[&quot;effective_to&quot;] = frame[&quot;effective_to&quot;].fillna(terminal).clip(upper=terminal)
+  35      frame[&quot;industry_code&quot;] = frame[&quot;l1_code&quot;].astype(str).str.split(&quot;.&quot;).str[0]
+  36      frame[&quot;industry_name&quot;] = frame[&quot;l1_name&quot;].astype(str)</pre></details><a href="https://github.com/magic-alt/qlib-platform/blob/57bf977d745e990367558a80a5f61fe5070643f9/src/qlib_platform/data/industry.py#L32">57bf977 ↗</a></div><div class="source" id="e96"><details><summary>E96　tests/test_industry.py:68</summary><pre>  67
+  68  def test_sw2021_membership_ignores_constituents_effective_after_coverage_end():
+  69      members = pd.DataFrame(
+  70          [
+  71              {
+  72                  &quot;l1_code&quot;: &quot;801010.SI&quot;,</pre></details><a href="https://github.com/magic-alt/qlib-platform/blob/57bf977d745e990367558a80a5f61fe5070643f9/tests/test_industry.py#L68">57bf977 ↗</a></div><div class="source" id="e97"><details><summary>E97　mkdocs.yml:90</summary><pre>  89    - Project:
+  90        - Roadmap &amp; Milestones: project/roadmap.md
+  91        - Good First Issue Policy: project/good-first-issues.md
+  92    - Use the Platform:
+  93        - Local Research Quickstart: local_research_quickstart.md
+  94        - Configuration: configuration.md</pre></details><a href="https://github.com/magic-alt/qlib-platform/blob/57bf977d745e990367558a80a5f61fe5070643f9/mkdocs.yml#L90">57bf977 ↗</a></div><div class="source" id="e98"><details><summary>E98　docs/project/roadmap.md:44</summary><pre>  43
+  44  Status: **in progress through PR #57**.
+  45
+  46  ### M1 — Contributor-ready research platform
+  47
+  48  **Goal:** make independent external contribution practical without weakening research governance.</pre></details><a href="https://github.com/magic-alt/qlib-platform/blob/57bf977d745e990367558a80a5f61fe5070643f9/docs/project/roadmap.md#L44">57bf977 ↗</a></div><div class="source" id="e99"><details><summary>E99　ROADMAP.md:269</summary><pre> 268
+ 269  Round-2 epic and task list: [#128](https://github.com/magic-alt/qlib-platform/issues/128).
+ 270
+ 271  When a task closes, its PR should update this roadmap&#x27;s gate status only when the acceptance evidence is present; merging implementation code alone is not sufficient to mark an institutional readiness gate complete.</pre></details><a href="https://github.com/magic-alt/qlib-platform/blob/57bf977d745e990367558a80a5f61fe5070643f9/ROADMAP.md#L269">57bf977 ↗</a></div><div class="source" id="e100"><details><summary>E100　AGENTS.md:87</summary><pre>  86  ## Repository Invariants
+  87  - `qlib-platform` is a Research / Alpha Factory. It consumes immutable `DataRelease` inputs, performs research, and publishes research artifacts through Artifact Contract v2.
+  88  - Keep the cross-repository boundary explicit: the sole handoff is a content-addressed `TARGET_PORTFOLIO` bound to exactly one `DataRelease`.
+  89  - Do not introduce broker order submission, cancellation, replacement, broker-state writes, OMS ownership, execution ledgers, hard-risk enforcement, or authoritative LEAN execution semantics. Those belong to `platform`.
+  90  - Preserve point-in-time causality, immutable artifact identities, per-fold fitted-state isolation, ordered non-overlapping OOS stitching, deterministic lineage/hashes, final-holdout isolation, and fail-closed validation.
+  91  - The certified infrastructure baseline is the default explanation for weak research results. Do not alter certified infrastructure behavior merely because a model, alpha, or portfolio result is weak; see `docs/research_infrastructure_certification.md`.</pre></details><a href="https://github.com/magic-alt/qlib-platform/blob/57bf977d745e990367558a80a5f61fe5070643f9/AGENTS.md#L87">57bf977 ↗</a></div><div class="source" id="e101"><details><summary>E101　docs/architecture_boundary.md:27</summary><pre>  26  | Orders / fills / positions / ledger | never | owns |
+  27  | Lifecycle after `RESEARCH_PROMOTED` | never | owns `LEAN_VALIDATED`, `PAPER`, `PRODUCTION`, `RETIRED` |
+  28
+  29  P3 physically removed the legacy execution, hard-risk, broker/QMT, ledger, pretrade and shadow-execution implementations from this repository. The only order-like records produced here are simulated research/backtest records. They must never be treated as broker orders or broker-state writes.
+  30
+  31  The sole cross-repository handoff with execution semantics is a content-verified `target_portfolio_v1` / `TARGET_PORTFOLIO` artifact bound to exactly one `DataRelease`. Artifact v3 is current; v2 remains the explicitly supported previous contract rather than being reinterpreted in place.</pre></details><a href="https://github.com/magic-alt/qlib-platform/blob/57bf977d745e990367558a80a5f61fe5070643f9/docs/architecture_boundary.md#L27">57bf977 ↗</a></div><div class="source" id="e102"><details><summary>E102　docs/artifact_contract_v3.md:72</summary><pre>  71
+  72  The producer entry point is `export_manifest_as_v3_bundle(...)` in `qlib_platform.artifacts.research_bundle_export`. It intentionally does **not** enqueue the bundle into the Artifact Outbox yet; delivery stays disabled until the independent LEAN v3 consumer and the cross-repository compatibility gate are merged.
+  73
+  74  A source research manifest must carry an explicit v3 block. The producer does not infer execution-facing semantics from `latestTargets`, local dates, broker defaults, or a legacy v2 payload:
+  75
+  76  ```json</pre></details><a href="https://github.com/magic-alt/qlib-platform/blob/57bf977d745e990367558a80a5f61fe5070643f9/docs/artifact_contract_v3.md#L72">57bf977 ↗</a></div><div class="source" id="e103"><details><summary>E103　src/qlib_platform/cli/main.py:247</summary><pre> 246
+ 247          export_settings = Settings.load(args.config, create_dirs=False)
+ 248          source_manifest = json.loads(Path(args.manifest).read_text(encoding=&quot;utf-8&quot;))
+ 249          release_id = resolve_data_release_id(source_manifest, args.data_release_id)
+ 250          require_release_capability(export_settings, &quot;artifact_v2_export&quot;, reference=release_id)
+ 251  </pre></details><a href="https://github.com/magic-alt/qlib-platform/blob/57bf977d745e990367558a80a5f61fe5070643f9/src/qlib_platform/cli/main.py#L247">57bf977 ↗</a></div><div class="source" id="e104"><details><summary>E104　docs/operations/daily-research.md:17</summary><pre>  16  ```powershell
+  17  &amp; $RepoPython -m qlib_platform.runtime.production_daily_run --as-of &lt;YYYY-MM-DD&gt;
+  18  ```
+  19
+  20  An installed wheel exposes the equivalent command:
+  21  </pre></details><a href="https://github.com/magic-alt/qlib-platform/blob/57bf977d745e990367558a80a5f61fe5070643f9/docs/operations/daily-research.md#L17">57bf977 ↗</a></div><div class="source" id="e105"><details><summary>E105　docs/official_alpha158_parity.md:101</summary><pre> 100  RepoPython=.venv/bin/python
+ 101  $RepoPython -m qlib_platform.research.workflow.official_parity run \
+ 102    --config configs/pipeline.standalone.yaml \
+ 103    --dataset-ref &lt;IMMUTABLE_DATASET_VERSION_OR_REF&gt; \
+ 104    --golden-checks artifacts/official_parity/golden_checks.yaml \
+ 105    --output-dir artifacts/official_parity/qlib_official_alpha158_lgb_v1</pre></details><a href="https://github.com/magic-alt/qlib-platform/blob/57bf977d745e990367558a80a5f61fe5070643f9/docs/official_alpha158_parity.md#L101">57bf977 ↗</a></div><div class="source" id="e106"><details><summary>E106　.github/workflows/ci.yml:197</summary><pre> 196        - run: python -m pip install -c constraints/ci.txt -e &#x27;.[dev]&#x27;
+ 197        - name: Enforce repository-wide 85% certification gate
+ 198          run: &gt;-
+ 199            python scripts/run_comprehensive_checks.py
+ 200            --skip-governance
+ 201            --coverage-threshold 85</pre></details><a href="https://github.com/magic-alt/qlib-platform/blob/57bf977d745e990367558a80a5f61fe5070643f9/.github/workflows/ci.yml#L197">57bf977 ↗</a></div><div class="source" id="e107"><details><summary>E107　scripts/run_comprehensive_checks.py:64</summary><pre>  63      parser.add_argument(
+  64          &quot;--coverage-threshold&quot;,
+  65          type=float,
+  66          default=85.0,
+  67          help=&quot;repository-wide coverage target; CI ratchets the blocking floor toward this value&quot;,
+  68      )</pre></details><a href="https://github.com/magic-alt/qlib-platform/blob/57bf977d745e990367558a80a5f61fe5070643f9/scripts/run_comprehensive_checks.py#L64">57bf977 ↗</a></div><div class="source" id="e108"><details><summary>E108　scripts/run_comprehensive_checks.py:333</summary><pre> 332      passed = checks_passed and diff_gate_passed
+ 333      payload = {
+ 334          &quot;schemaVersion&quot;: 2,
+ 335          &quot;passed&quot;: passed,
+ 336          &quot;coverageThreshold&quot;: float(args.coverage_threshold),
+ 337          &quot;coverageFloor&quot;: float(args.coverage_floor),</pre></details><a href="https://github.com/magic-alt/qlib-platform/blob/57bf977d745e990367558a80a5f61fe5070643f9/scripts/run_comprehensive_checks.py#L333">57bf977 ↗</a></div><div class="source" id="e109"><details><summary>E109　src/qlib_platform/docs_check.py:103</summary><pre> 102              raw_target = match.group(1).strip().split(maxsplit=1)[0].strip(&quot;&lt;&gt;&quot;)
+ 103              if not raw_target or raw_target.startswith((&quot;#&quot;, &quot;http://&quot;, &quot;https://&quot;, &quot;mailto:&quot;)):
+ 104                  continue
+ 105              target_text = unquote(raw_target.split(&quot;#&quot;, 1)[0])
+ 106              target = (path.parent / target_text).resolve()
+ 107              try:</pre></details><a href="https://github.com/magic-alt/qlib-platform/blob/57bf977d745e990367558a80a5f61fe5070643f9/src/qlib_platform/docs_check.py#L103">57bf977 ↗</a></div><div class="source" id="e110"><details><summary>E110　src/qlib_platform/docs_check.py:144</summary><pre> 143          relative = path.relative_to(root).as_posix()
+ 144          for number, line in enumerate(text.splitlines(), start=1):
+ 145              for match in _CLI_RE.finditer(line):
+ 146                  command, nested = match.groups()
+ 147                  if command not in known:
+ 148                      findings.append(</pre></details><a href="https://github.com/magic-alt/qlib-platform/blob/57bf977d745e990367558a80a5f61fe5070643f9/src/qlib_platform/docs_check.py#L144">57bf977 ↗</a></div></section></main><footer><a href="#top">返回报告首页 ↑</a></footer></body></html>

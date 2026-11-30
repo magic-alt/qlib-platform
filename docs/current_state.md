@@ -2,7 +2,7 @@
 status: ACTIVE
 owner: architecture
 applies_to_commit: 86b0bac9bd9f2d54fd2a2654b8196eb7d6a54639
-last_verified: 2026-09-15
+last_verified: 2026-11-30
 ---
 
 # Current State
@@ -21,7 +21,7 @@ This page is the single source of truth for fast-changing governance state. Froz
 | P5-B acceptance | `COMPLETE / MERGED`; PR #100, merge `d0faf1120c11baefdb6b6921590fcd56f432e442` |
 | P5-C acceptance | `COMPLETE / MERGED`; PR #101, merge `34dc33f6a2a56d87f9e67a2291809a4c52d0c158` |
 | Research Platform Epic #104 | `RESEARCH_SOFTWARE_COMPLETE`; #105–#110 merged; paired LEAN #58 remains external execution evidence |
-| Active infrastructure program | P5-D / Enterprise Research Management |
+| Enterprise research management | P5-D implementation merged in #102; acceptance criteria below |
 | Active research program | Phase 3-D / `ashare_alpha_stability_phase3_v1` |
 | Permitted Phase 3 scope | P3-D00 through P3-D04 diagnostics |
 | Formal candidates | Disallowed |
@@ -33,6 +33,10 @@ This page is the single source of truth for fast-changing governance state. Froz
 | Artifact contract | v3 current; v2 previous supported |
 | Maximum qlib promotion state | `RESEARCH_PROMOTED` |
 | Cross-repository execution handoff | One DataRelease-bound `target_portfolio_v1` / `TARGET_PORTFOLIO` |
+
+## November engineering review
+
+The [2026-11-30 repository audit](audits/qlib-platform-audit-2026-11-30.html) inspected main at `57bf977`. P5-D implementation merged in #102 and second-round implementation #129–#136 reached main. The audit recorded a Phase 3-D design-lock path mismatch that blocks the diagnostic entrypoint. Its local suite measured 81.18% coverage. The historical certification and acceptance baselines in the table retain their original scope.
 
 ## How to read the baselines
 
@@ -51,7 +55,7 @@ These values deliberately distinguish historical full acceptance, repository rev
 
 `P0_P4_REPOSITORY_REVALIDATED` applies to `a74e568b0f1660da9bbbc6ed8ff6203c001f1e58` and the narrower scope defined by [P0–P4 Repository Revalidation](p0_p4_repository_recertification.md). It records successful repository/compatibility/security/cross-platform revalidation and does not pretend that the historical full-walk-forward acceptance campaign was rerun.
 
-P5-A, P5-B and P5-C were subsequently merged after their dedicated contracts and full repository gates. P5-D starts only from the merged P5-C baseline and must establish its own deterministic enterprise-management and repository-wide 85% unit-coverage contract before it is complete.
+P5-A, P5-B and P5-C were subsequently merged after their dedicated contracts and full repository gates. P5-D builds on the merged P5-C baseline. Its acceptance requires dedicated deterministic enterprise-management evidence and 85% repository-wide unit coverage.
 
 Research Platform Epic #104 is a software/interface closeout on the 2026-09-15 reviewed baseline. The machine-readable capability and governance matrix is `contracts/research-platform-epic104.v1.json`, with interpretation in [Research Platform Epic #104 closeout](research_platform_epic104_closeout.md). `RESEARCH_SOFTWARE_COMPLETE` means the research repository implementation is closed; it does not mean the paired LEAN execution path is production-certified.
 

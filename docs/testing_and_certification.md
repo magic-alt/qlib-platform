@@ -1,8 +1,8 @@
 ---
 status: ACTIVE
 owner: architecture
-applies_to_commit: 4f3f4369b6e55186967bc726bb8dd87fff0e5d70
-last_verified: 2026-08-31
+applies_to_commit: 57bf977d745e990367558a80a5f61fe5070643f9
+last_verified: 2026-11-30
 ---
 
 # Testing and Certification
@@ -20,6 +20,8 @@ $RepoPython = '.\.venv\Scripts\python.exe'
 ```
 
 Use targeted deterministic tests first. Add failure-injection coverage when a change affects PIT, identity, lineage, snapshots, checkpoints, folds, holdout or Research/Execution boundaries.
+
+The local smoke command above uses a 60% coverage threshold. CI invokes `scripts/run_comprehensive_checks.py`: the repository-wide blocking floor is 77.9%, the repository-wide target is 85%, and changed executable lines require 85% when a diff base is available. A green local smoke test alone does not establish certification.
 
 ## Certification scope
 

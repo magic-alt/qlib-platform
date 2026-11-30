@@ -40,6 +40,7 @@ dist/
 # Generated repository-root datasets only. Do not ignore the Python data domain
 # under src/qlib_platform/data/.
 /data/
+/site/
 mlruns/
 tmp/
 

@@ -1,8 +1,8 @@
 ---
 status: ACTIVE
 owner: operations
-applies_to_commit: 4f3f4369b6e55186967bc726bb8dd87fff0e5d70
-last_verified: 2026-08-31
+applies_to_commit: 57bf977d745e990367558a80a5f61fe5070643f9
+last_verified: 2026-11-30
 ---
 
 # CLI Reference
@@ -16,6 +16,8 @@ Invoke the CLI as:
 The default profile is `configs/pipeline.standalone.yaml`. Prefer the repository-local interpreter and an explicit config whenever a workflow depends on integrated data or a frozen research protocol.
 
 This page documents the operational contract of the most important commands. `--help` remains authoritative for complete parser syntax.
+
+For unified run inspection and reproduction, use the repository-local installed `qlib-platform run inspect --help` or `qlib-platform run reproduce --help` launcher. The base module parser omits this command group. For operational commands that take `run` as a value (for example `ops-ack --entity run`), use the module invocation above.
 
 ## Side-effect classes
 

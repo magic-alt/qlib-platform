@@ -1,8 +1,8 @@
 ---
 status: ACTIVE
 owner: research
-applies_to_commit: 6772f066721bd5397213505edaecedcc83525d11
-last_verified: 2026-09-16
+applies_to_commit: 57bf977d745e990367558a80a5f61fe5070643f9
+last_verified: 2026-11-30
 ---
 
 # Official Alpha158 / LightGBM parity lane
@@ -72,7 +72,7 @@ macOS/Linux:
 
 ```bash
 RepoPython=.venv/bin/python
-$RepoPython -m qlib_platform.research.workflow.official_parity plan \
+$RepoPython -m qlib_platform.research.workflow.official_parity_entrypoint plan \
   --config configs/pipeline.standalone.yaml \
   --dataset-ref <IMMUTABLE_DATASET_VERSION_OR_REF> \
   --golden-checks artifacts/official_parity/golden_checks.yaml \
@@ -83,7 +83,7 @@ Windows PowerShell:
 
 ```powershell
 $RepoPython = '.\.venv\Scripts\python.exe'
-& $RepoPython -m qlib_platform.research.workflow.official_parity plan `
+& $RepoPython -m qlib_platform.research.workflow.official_parity_entrypoint plan `
   --config configs/pipeline.standalone.yaml `
   --dataset-ref <IMMUTABLE_DATASET_VERSION_OR_REF> `
   --golden-checks artifacts/official_parity/golden_checks.yaml `
@@ -98,7 +98,7 @@ Use the same arguments with `run`:
 
 ```bash
 RepoPython=.venv/bin/python
-$RepoPython -m qlib_platform.research.workflow.official_parity run \
+$RepoPython -m qlib_platform.research.workflow.official_parity_entrypoint run \
   --config configs/pipeline.standalone.yaml \
   --dataset-ref <IMMUTABLE_DATASET_VERSION_OR_REF> \
   --golden-checks artifacts/official_parity/golden_checks.yaml \
